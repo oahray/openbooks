@@ -1,0 +1,18 @@
+// apps/web/app/api/funds/[id]/route.ts
+import { NextResponse } from "next/server";
+import { supabaseServer } from "@/lib/superbase-server";
+
+export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+  const { name } = await req.json().catch(() => ({}));
+  const updates: Record<string, any> = {};
+  if (typeof name === "string") updates.name = name;
+
+  if (Object.keys(updates).length === 0) {
+    return NextResponse.json({ error: "No valid fields to update" }, { status: 400 });
+  }
+
+  const supabase = supabaseServer();
+  const { error } = await supabase.from("funds").update(updates).eq("id", params.id);
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  return NextResponse.json({ ok: true });
+}

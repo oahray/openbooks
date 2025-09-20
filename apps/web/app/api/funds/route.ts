@@ -1,0 +1,34 @@
+import { NextResponse } from "next/server";
+import { supabaseServer } from "@/lib/superbase-server";
+import { getCurrentUser } from "@/lib/get-current-user"
+
+export async function POST(req: Request) {
+  const { name, org_id } = await req.json().catch(() => ({}));
+  if (!name || !org_id) {
+    return NextResponse.json({ error: "name and org_id are required" }, { status: 400 });
+  }
+
+  const supabase = supabaseServer();
+  const { data: { session } } = await supabase.auth.getSession();
+  const user = await getCurrentUser()
+  if (!session || !user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { error } = await supabase
+    .from("funds")
+    .insert({ name, org_id, created_by: user.id });
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  return NextResponse.json({ ok: true });
+}
+
+export async function DELETE(req: Request) {
+  const url = new URL(req.url);
+  const id = url.searchParams.get("id");
+  if (!id) return NextResponse.json({ error: "id required" }, { status: 400 });
+  const supabase = supabaseServer();
+  const { error } = await supabase.from("funds")
+    .update({ archived_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  return NextResponse.json({ ok: true });
+}
