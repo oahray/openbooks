@@ -73,7 +73,7 @@ openbooks/
 
 4. Start dev server
    ```bash
-   pnpm dev
+   pnpm dev -p 3579
    ```
 
 5. Visit http://localhost:3579
