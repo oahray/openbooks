@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseServer } from "@/lib/superbase-server";
+import { supabaseServerRoute } from "@/lib/supabase-clients";
 
 export async function POST(req: Request) {
   const { name, base_currency } = await req.json().catch(() => ({}));
@@ -7,7 +7,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "name and base_currency are required" }, { status: 400 });
   }
 
-  const supabase = supabaseServer();
+  const supabase = supabaseServerRoute();
 
   const {
     data: { user },
@@ -17,24 +17,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { data: org, error: orgErr } = await supabase
-    .from("orgs")
-    .insert({ name, base_currency })
-    .select("*")
-    .single();
+  const { data: org_id, error: orgErr } = await supabase.rpc("app_create_org", {
+    p_name: name,
+    p_base_currency: base_currency,
+  });
 
   if (orgErr) {
     return NextResponse.json({ error: orgErr.message }, { status: 400 });
   }
 
-  const { error: memErr } = await supabase
-    .from("members")
-    .insert({ org_id: org.id, user_id: user.id, role: "Owner", accepted_at: new Date().toISOString() });
-
-  if (memErr) {
-    await supabase.from("orgs").delete().eq("id", org.id);
-    return NextResponse.json({ error: memErr.message }, { status: 400 });
-  }
-
-  return NextResponse.json({ id: org.id });
+  return NextResponse.json({ id: org_id });
 }

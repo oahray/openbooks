@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseServer } from "@/lib/superbase-server";
+import { supabaseServerRoute } from "@/lib/supabase-clients";
 import { getCurrentUser } from "@/lib/get-current-user"
 
 export async function POST(req: Request) {
@@ -8,7 +8,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "name and org_id are required" }, { status: 400 });
   }
 
-  const supabase = supabaseServer();
+  const supabase = supabaseServerRoute();
   const { data: { session } } = await supabase.auth.getSession();
   const user = await getCurrentUser()
   if (!session || !user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -25,7 +25,7 @@ export async function DELETE(req: Request) {
   const url = new URL(req.url);
   const id = url.searchParams.get("id");
   if (!id) return NextResponse.json({ error: "id required" }, { status: 400 });
-  const supabase = supabaseServer();
+  const supabase = supabaseServerRoute();
   const { error } = await supabase.from("funds")
     .update({ archived_at: new Date().toISOString() })
     .eq("id", id);

@@ -1,4 +1,4 @@
-import { supabaseServer } from "@/lib/superbase-server";
+import { supabaseServerRSC } from "@/lib/supabase-clients";
 import { getSelectedOrg } from "@/lib/get-selected-org";
 import { AddFundDialog } from "@/components/funds/AddFundDialog";
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
@@ -22,7 +22,7 @@ export default async function FundsPage({
       </main>
     );
 
-  const supabase = supabaseServer();
+  const supabase = supabaseServerRSC();
   const showArchived = searchParams.archived === "1";
 
   let query = () =>

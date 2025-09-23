@@ -1,9 +1,9 @@
 // apps/web/app/page.tsx
 import { redirect } from "next/navigation";
-import { supabaseServer } from "@/lib/superbase-server";
+import { supabaseServerRSC } from "@/lib/supabase-clients";
 
 export default async function Home() {
-  const supabase = supabaseServer();
+  const supabase = supabaseServerRSC();
   const {
     data: { session },
   } = await supabase.auth.getSession();

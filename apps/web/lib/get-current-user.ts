@@ -1,8 +1,7 @@
-
-import { supabaseServer } from "@/lib/superbase-server";
+import { supabaseServerRSC } from "@/lib/supabase-clients";
 
 export async function getCurrentUser() {
-  const supabase = supabaseServer();
+  const supabase = supabaseServerRSC();
   const {
     data: { user },
   } = await supabase.auth.getUser()

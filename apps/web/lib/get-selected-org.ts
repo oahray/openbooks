@@ -1,9 +1,9 @@
 import { cookies } from "next/headers";
-import { supabaseServer } from "@/lib/superbase-server";
+import { supabaseServerRSC } from "@/lib/supabase-clients";
 import { getCurrentUser } from "@/lib/get-current-user"
 
 export async function getSelectedOrg() {
-  const supabase = supabaseServer();
+  const supabase = supabaseServerRSC();
 
   // 1) load all orgs the user belongs to
   const {

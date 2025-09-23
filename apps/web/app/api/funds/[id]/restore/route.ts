@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { supabaseServer } from "@/lib/superbase-server";
+import { supabaseServerRoute } from "@/lib/supabase-clients";
 
 export async function POST(_: Request, { params }: { params: { id: string } }) {
-  const supabase = supabaseServer();
+  const supabase = supabaseServerRoute();
   const { error } = await supabase
     .from("funds")
     .update({ archived_at: null })

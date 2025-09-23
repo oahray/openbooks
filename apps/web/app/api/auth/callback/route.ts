@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseServer } from "@/lib/superbase-server";
+import { supabaseServerRoute } from "@/lib/supabase-clients";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -10,7 +10,7 @@ export async function GET(request: Request) {
     return NextResponse.redirect(new URL(`/auth?error=${err}`, url.origin));
   }
 
-  const supabase = supabaseServer();
+  const supabase = supabaseServerRoute();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
     const err = encodeURIComponent(error.message);

@@ -1,4 +1,4 @@
-import { supabaseServer } from "@/lib/superbase-server";
+import { supabaseServerRSC } from "@/lib/supabase-clients";
 import { ConfirmArchive } from "@/components/common/ConfirmArchive";
 import { ArchiveToggle } from "@/components/common/ArchiveToggle";
 import { RestoreButton } from "@/components/common/RestoreButton";
@@ -22,7 +22,7 @@ export default async function CategoriesPage({
       </main>
     );
 
-  const supabase = supabaseServer();
+  const supabase = supabaseServerRSC();
   const showArchived = (await searchParams).archived === "1";
   let query = () =>
     supabase
