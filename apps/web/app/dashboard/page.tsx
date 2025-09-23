@@ -1,10 +1,11 @@
-import { supabaseServer } from "@/lib/superbase-server";
+import { supabaseServerRSC } from "@/lib/supabase-clients";
 import { getSelectedOrg } from "@/lib/get-selected-org";
 import { CreateOrgDialog } from "@/components/org/CreateOrgDialog";
 import { SettingsLink } from "@/components/common/SettingsLink";
+import Link from "next/link";
 
 export default async function DashboardPage() {
-  const supabase = supabaseServer();
+  const supabase = supabaseServerRSC();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -49,7 +50,15 @@ export default async function DashboardPage() {
     );
   }
 
-  // Has orgs → show selected org overview
+  const { data: events, error } = await supabase
+    .from("audit_events")
+    .select(
+      "id, created_at, action, entity_table, entity_id, before_json, after_json, actor_email:audit_events_actor_email"
+    )
+    .eq("org_id", selected?.id)
+    .order("created_at", { ascending: false })
+    .limit(3);
+
   return (
     <main className="mx-auto max-w-5xl py-10 space-y-6">
       <header className="flex items-center justify-between gap-4">
@@ -76,11 +85,29 @@ export default async function DashboardPage() {
           </p>
         </div>
         <div className="rounded-xl border p-4">
-          <h3 className="font-medium">Recent activity</h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Latest transactions for this org will appear here.
-          </p>
-          <div className="mt-3"><a href="/dashboard/activity" className="text-sm underline">Open full activity</a></div>
+          <div className="flex items-center justify-between">
+            <h3 className="font-medium">Recent activity</h3>
+            <Link href="/dashboard/activity" className="text-sm underline">See all</Link>
+          </div>
+
+          {(!events || events.length === 0) ? (
+            <p className="mt-2 text-sm text-muted-foreground">Latest actions for this org will appear here.</p>
+          ) : (
+            <ul className="mt-2 space-y-2">
+              {events.map((e) => (
+                <li key={e.id} className="text-sm">
+                  <span className="font-medium">{capitalize(e.action)}</span>
+                  {" — "}
+                  <span className="text-muted-foreground">
+                    {summarize(e)}
+                  </span>
+                  <div className="text-xs text-muted-foreground">
+                    {new Date(e.created_at).toLocaleString()}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <div className="rounded-xl border p-4">
           <h3 className="font-medium">Quick actions</h3>
@@ -93,4 +120,19 @@ export default async function DashboardPage() {
       </section>
     </main>
   );
+}
+
+function capitalize(s?: string) {
+  return s ? s[0].toUpperCase() + s.slice(1) : "";
+}
+
+// Tries to show a nice label from `after` or `before` JSON; otherwise falls back to type/id
+function summarize(e: any) {
+  const afterName = e?.after_json?.name ?? e?.after_json?.title ?? e?.after_json?.label;
+  const beforeName = e?.before_json?.name ?? e?.before_json?.title ?? e?.before_json?.label;
+  const name = afterName ?? beforeName;
+  const entity = e?.entity_table ?? e?.entity ?? "item";
+  if (name) return `${entity}: ${name}`;
+  if (e?.entity_id) return `${entity} #${e.entity_id}`;
+  return entity;
 }
