@@ -16,12 +16,12 @@ import {
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { useRouter } from "next/navigation";
 
-const CURRENCIES = ["USD", "EUR", "GBP", "NGN", "KES", "GHS", "ZAR"];
+const CURRENCIES = [ "NGN", "USD", "EUR", "GBP", "KES", "GHS", "ZAR"];
 
 export function CreateOrgDialog() {
   const [open, setOpen] = React.useState(false);
-  const [name, setName] = React.useState("");
-  const [currency, setCurrency] = React.useState("USD");
+  const [name, setName] = React.useState<string | undefined>();
+  const [currency, setCurrency] = React.useState("NGN");
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const router = useRouter();
@@ -42,14 +42,15 @@ export function CreateOrgDialog() {
       return;
     }
     setOpen(false);
-    setName("");
+    setName(undefined);
+    router.replace("/");
     router.refresh();
   };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>Create organization</Button>
+        <Button>Create new organization</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

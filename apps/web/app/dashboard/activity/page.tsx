@@ -24,18 +24,13 @@ export default async function ActivityPage({
 
   const supabase = supabaseServerRSC();
 
-  const limit = 2;
+  const limit = 10;
   const page = Number((await searchParams).page ?? 1) || 1;
   const offset = (page - 1) * limit;
 
-  // parse filters coming from ActivityFilters
-  const q = ((await searchParams).q as string) ?? "";
-  const actionParam = ((await searchParams).action as string) ?? "";
+  const { q, action: actionParam, item_type: itemTypeParam, from, to} = await searchParams;
   const action = actionParam === "all" ? "" : actionParam;
-  const itemTypeParam = ((await searchParams).item_type as string) ?? "";
   const itemType = itemTypeParam === "all" ? "" : itemTypeParam;
-  const from = ((await searchParams).from as string) ?? ""; // ISO, set by filters
-  const to = ((await searchParams).to as string) ?? ""; // ISO, set by filters
 
   let query = supabase
     .from("audit_events")
@@ -46,8 +41,6 @@ export default async function ActivityPage({
     .eq("org_id", selected.id)
     .order("created_at", { ascending: false })
     .range(offset, offset + limit - 1);
-
-  console.log({ itemType })
 
   if (from) query = query.gte("created_at", from);
   if (to) query = query.lte("created_at", to);

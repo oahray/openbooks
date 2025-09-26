@@ -9,13 +9,20 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
+import { CreateOrgDialog } from "./CreateOrgDialog";
 
 export interface OrgOption {
   id: string;
   name: string;
 }
 
-export function OrgSwitcher({ orgs, currentId }: { orgs: OrgOption[]; currentId: string | null }) {
+export function OrgSwitcher({
+  orgs,
+  currentId,
+}: {
+  orgs: OrgOption[];
+  currentId: string | null;
+}) {
   const router = useRouter();
   const [value, setValue] = React.useState(currentId ?? "");
 
@@ -30,16 +37,17 @@ export function OrgSwitcher({ orgs, currentId }: { orgs: OrgOption[]; currentId:
   };
 
   return (
-    <Select value={value} onValueChange={onChange}>
+    <Select defaultValue={value} value={value} onValueChange={onChange}>
       <SelectTrigger className="w-[150px]">
         <SelectValue placeholder="Select organization" />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent className="max-h-[15rem] overflow-y-auto">
         {orgs.map((o) => (
           <SelectItem key={o.id} value={o.id}>
             {o.name}
           </SelectItem>
         ))}
+        <CreateOrgDialog />
       </SelectContent>
     </Select>
   );

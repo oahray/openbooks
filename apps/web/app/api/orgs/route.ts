@@ -26,5 +26,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: orgErr.message }, { status: 400 });
   }
 
-  return NextResponse.json({ id: org_id });
+  // Switch to the newly created org
+  const res =  NextResponse.json({ id: org_id });
+  res.cookies.set("org_id", org_id, { path: "/" });
+
+  return res
 }

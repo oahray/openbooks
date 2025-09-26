@@ -30,7 +30,7 @@ export function supabaseServerRoute() {
           return (await cookieStore).get(name)?.value;
         },
         async set(name: string, value: string, options: CookieOptions) {
-          (await cookieStore).set(name, value, options); // allowed here
+          (await cookieStore).set(name, value, options);
         },
         async remove(name: string, options: CookieOptions) {
           (await cookieStore).set(name, "", { ...options, expires: new Date(0) });
