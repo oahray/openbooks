@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseServerRoute } from "@/lib/supabase-clients";
+import { supabaseServerRoute } from "@/lib/supabase/server-route";
 
 export async function POST(req: Request) {
   const { name, base_currency } = await req.json().catch(() => ({}));

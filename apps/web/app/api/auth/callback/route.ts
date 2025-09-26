@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseServerRoute } from "@/lib/supabase-clients";
+import { supabaseServerRoute } from "@/lib/supabase/server-route";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);

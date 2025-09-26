@@ -1,6 +1,5 @@
-// apps/web/app/page.tsx
 import { redirect } from "next/navigation";
-import { supabaseServerRSC } from "@/lib/supabase-clients";
+import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 
 export default async function Home() {
   const supabase = supabaseServerRSC();

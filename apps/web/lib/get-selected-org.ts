@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { supabaseServerRSC } from "@/lib/supabase-clients";
+import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 import { getCurrentUser } from "@/lib/get-current-user"
 import { Org } from "./types";
 
