@@ -24,7 +24,7 @@ export default async function CategoriesPage({
 
   const supabase = supabaseServerRSC();
   const showArchived = (await searchParams).archived === "1";
-  let query = () =>
+  const query = () =>
     supabase
       .from("categories")
       .select("id, name, type, created_at, archived_at")

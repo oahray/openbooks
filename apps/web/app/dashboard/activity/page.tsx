@@ -3,6 +3,7 @@ import { getSelectedOrg } from "@/lib/get-selected-org";
 import { ActivityFilters } from "@/components/activity/ActivityFilters";
 import { ActivityRow } from "@/components/activity/ActivityRow";
 import { PaginationControls } from "@/components/common/PaginationControl";
+import { ActivityEvent } from "@/lib/types";
 
 export const dynamic = "force-dynamic"; // always reflect latest events
 
@@ -52,7 +53,7 @@ export default async function ActivityPage({
   }
 
   const { data, count } = await query;
-  const events = (data ?? []) as any[];
+  const events = (data ?? []) as unknown as ActivityEvent[];
 
   const totalPages = Math.ceil((count ?? 0) / limit);
 

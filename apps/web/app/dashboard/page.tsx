@@ -3,6 +3,7 @@ import { getSelectedOrg } from "@/lib/get-selected-org";
 import { CreateOrgDialog } from "@/components/org/CreateOrgDialog";
 import { SettingsLink } from "@/components/common/SettingsLink";
 import Link from "next/link";
+import { ActivityEvent } from "@/lib/types";
 
 export default async function DashboardPage() {
   const supabase = supabaseServerRSC();
@@ -59,6 +60,10 @@ export default async function DashboardPage() {
     .order("created_at", { ascending: false })
     .limit(3);
 
+  if (error) {
+    console.log({ error })
+  }
+
   return (
     <main className="mx-auto max-w-5xl py-10 space-y-6">
       <header className="flex items-center justify-between gap-4">
@@ -99,7 +104,7 @@ export default async function DashboardPage() {
                   <span className="font-medium">{capitalize(e.action)}</span>
                   {" — "}
                   <span className="text-muted-foreground">
-                    {summarize(e)}
+                    {summarize(e as ActivityEvent)}
                   </span>
                   <div className="text-xs text-muted-foreground">
                     {new Date(e.created_at).toLocaleString()}
@@ -122,16 +127,16 @@ export default async function DashboardPage() {
   );
 }
 
-function capitalize(s?: string) {
+function capitalize(s?: string): string {
   return s ? s[0].toUpperCase() + s.slice(1) : "";
 }
 
 // Tries to show a nice label from `after` or `before` JSON; otherwise falls back to type/id
-function summarize(e: any) {
+function summarize(e: ActivityEvent) {
   const afterName = e?.after_json?.name ?? e?.after_json?.title ?? e?.after_json?.label;
   const beforeName = e?.before_json?.name ?? e?.before_json?.title ?? e?.before_json?.label;
   const name = afterName ?? beforeName;
-  const entity = e?.entity_table ?? e?.entity ?? "item";
+  const entity = e?.entity_table ?? "item";
   if (name) return `${entity}: ${name}`;
   if (e?.entity_id) return `${entity} #${e.entity_id}`;
   return entity;

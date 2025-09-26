@@ -35,16 +35,14 @@ export function EditCategoryDialog({
 }) {
   const [open, setOpen] = React.useState(false);
   const [name, setName] = React.useState(initialName);
-  const [type, setType] = React.useState<(typeof TYPES)[number] | "">(
-    (initialType as any) ?? ""
-  );
+  const [type, setType] = React.useState<string>(initialType ?? "");
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const router = useRouter();
 
   React.useEffect(() => {
     setName(initialName);
-    setType((initialType as any) ?? "");
+    setType((initialType) ?? "");
   }, [initialName, initialType]);
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -95,7 +93,7 @@ export function EditCategoryDialog({
 
           <div className="space-y-2">
             <Label>Type</Label>
-            <Select value={type} onValueChange={(v) => setType(v as any)}>
+            <Select value={type} onValueChange={(v) => setType(v)}>
               <SelectTrigger className="w-[200px]">
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>

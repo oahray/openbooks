@@ -18,7 +18,7 @@ export function TopNav() {
     <nav className="border-b">
       <ul className="flex gap-6 px-4 text-sm">
         {items.map((it) => {
-          let active = it.href === dashboardPath ? it.href === pathname : pathname.startsWith(it.href);
+          const active = it.href === dashboardPath ? it.href === pathname : pathname.startsWith(it.href);
           return (
             <li key={it.href}>
               <Link

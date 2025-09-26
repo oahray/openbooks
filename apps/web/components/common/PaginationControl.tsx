@@ -154,7 +154,7 @@ function buildPages(
   // end pages
   for (const p of endPages) itemList.push({ kind: "page", value: p, active: p === page });
 
-  // de-dupe just in case
+  // de-duplicate just in case
   return dedupePages(itemList);
 }
 
@@ -162,7 +162,6 @@ function dedupePages(items: PageToken[]): PageToken[] {
   const seen = new Set<string>();
   const out: PageToken[] = [];
   for (const it of items) {
-    const key = it.kind === "ellipsis" ? `…-${out.length}` : `p-${it.value}`;
     if (it.kind === "page" && seen.has(`p-${it.value}`)) continue;
     if (it.kind === "page") seen.add(`p-${it.value}`);
     out.push(it);

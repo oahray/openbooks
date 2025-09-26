@@ -25,7 +25,7 @@ export default async function FundsPage({
   const supabase = supabaseServerRSC();
   const showArchived = searchParams.archived === "1";
 
-  let query = () =>
+  const query = () =>
     supabase
       .from("funds")
       .select("id, name, created_at, archived_at")

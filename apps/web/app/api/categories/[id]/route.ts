@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { supabaseServerRoute } from "@/lib/supabase-clients";
+import { Category } from "@/lib/types";
 
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
   const { name, type } = await req.json().catch(() => ({}));
-  const updates: Record<string, any> = {};
+  const updates = {} as Pick<Category, 'name' | 'type'>;
   if (typeof name === "string") updates.name = name;
   if (type === "income" || type === "expense") updates.type = type;
 

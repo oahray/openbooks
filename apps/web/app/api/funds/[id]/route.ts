@@ -1,10 +1,11 @@
 // apps/web/app/api/funds/[id]/route.ts
 import { NextResponse } from "next/server";
 import { supabaseServerRoute } from "@/lib/supabase-clients";
+import { Fund } from "@/lib/types";
 
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
   const { name } = await req.json().catch(() => ({}));
-  const updates: Record<string, any> = {};
+  const updates = {} as Pick<Fund, 'name'>;
   if (typeof name === "string") updates.name = name;
 
   if (Object.keys(updates).length === 0) {
