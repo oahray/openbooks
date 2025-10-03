@@ -1,4 +1,4 @@
-import { supabaseServerRSC } from "@/lib/supabase-clients";
+import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 import { ConfirmArchive } from "@/components/common/ConfirmArchive";
 import { ArchiveToggle } from "@/components/common/ArchiveToggle";
 import { RestoreButton } from "@/components/common/RestoreButton";

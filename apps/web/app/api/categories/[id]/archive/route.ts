@@ -8,10 +8,7 @@ export async function POST(
   const { id } = await context.params;
   const supabase = supabaseServerRoute();
 
-  const { error } = await supabase
-    .from("categories")
-    .update({ archived_at: new Date().toISOString() })
-    .eq("id", id);
+  const { error } = await supabase.rpc("app_cat_archive", { p_id: id });
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ ok: true });

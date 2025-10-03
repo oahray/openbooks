@@ -1,5 +1,5 @@
 "use client";
-import { supabaseBrowser } from "@/lib/superbase-browser";
+import { supabaseBrowser } from "@/lib/supabase/browser";
 import { Button } from "@/components/ui/button";
 
 export function SignOutButton() {

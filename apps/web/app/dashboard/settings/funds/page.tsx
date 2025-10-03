@@ -1,4 +1,4 @@
-import { supabaseServerRSC } from "@/lib/supabase-clients";
+import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 import { getSelectedOrg } from "@/lib/get-selected-org";
 import { AddFundDialog } from "@/components/funds/AddFundDialog";
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
