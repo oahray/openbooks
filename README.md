@@ -80,26 +80,6 @@ openbooks/
 
 ---
 
-## Development Notes
-- Supabase migrations live in `/supabase/migrations`.
-- Use `supabase db push` to apply schema locally.
-- Role-based access is enforced with RLS policies.
-- Components are styled with Tailwind and shadcn/ui; theming (colors, typography) can be customized in `tailwind.config.ts`.
-- **Seeding:** for local dev, you can seed an Owner + Treasurer member into a test org. Example script in `/supabase/seed/seed_members.sql`:
-  ```sql
-  insert into orgs (id, name, base_currency)
-  values ('00000000-0000-0000-0000-000000000001', 'Dev Org', 'USD')
-  on conflict do nothing;
-
-  insert into members (org_id, user_id, role, accepted_at)
-  values
-    ('00000000-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'Owner', now()),
-    ('00000000-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222', 'Treasurer', now())
-  on conflict do nothing;
-  ```
-  Replace the `user_id` values with IDs from your local `auth.users` table (check via `supabase.auth.admin.listUsers`).
-
----
 
 ## Roadmap
 - [ ] CSV import (mapping UI)

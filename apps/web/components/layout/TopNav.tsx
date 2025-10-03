@@ -6,6 +6,7 @@ import clsx from "clsx";
 
 const items = [
   { href: "/dashboard", label: "Overview" },
+  { href: "/dashboard/transactions", label: "Transactions" },
   { href: "/dashboard/activity", label: "Activity" },
   { href: "/dashboard/settings", label: "Settings" },
 ];

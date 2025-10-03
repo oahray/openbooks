@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { supabaseBrowser } from "@/lib/superbase-browser";
+import { supabaseBrowser } from "@/lib/supabase/browser";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -30,7 +30,8 @@ export default function SignupPage() {
     const { error } = await supabase.auth.signUp({ email, password });
     setLoading(false);
     if (error) return setMessage(error.message);
-    setMessage("Account created. You can now sign in.");
+    // setMessage("Account created. You can now sign in.");
+    window.location.assign("/");
   };
 
   return (

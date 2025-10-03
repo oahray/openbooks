@@ -1,0 +1,185 @@
+"use client";
+import * as React from "react";
+import { supabaseBrowser } from "@/lib/supabase/browser";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Progress } from "@/components/ui/progress";
+import { Paperclip, FileText, Trash2, Image as ImageIcon, Loader2 } from "lucide-react";
+
+export type AttachmentRow = {
+  id: string;
+  path: string;
+  file_name: string;
+  content_type: string;
+  size_bytes: number;
+  uploaded_at: string;
+};
+
+function formatBytes(n: number) {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n/1024).toFixed(1)} KB`;
+  return `${(n/1024/1024).toFixed(1)} MB`;
+}
+
+export function AttachmentManager({ orgId, txId }: { orgId: string; txId: string }) {
+  const [open, setOpen] = React.useState(false);
+  const [items, setItems] = React.useState<AttachmentRow[]>([]);
+  const [loading, setLoading] = React.useState(false);
+  const [uploading, setUploading] = React.useState(false);
+  const [progress, setProgress] = React.useState(0);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const supa = supabaseBrowser();
+
+  async function load() {
+    setLoading(true);
+    setError(null);
+    const { data, error } = await supa
+      .from("attachments")
+      .select("id, path, file_name, content_type, size_bytes, uploaded_at")
+      .eq("tx_id", txId)
+      .is("deleted_at", null)
+      .order("uploaded_at", { ascending: false });
+    if (error) setError(error.message);
+    setItems((data ?? []) as AttachmentRow[]);
+    setLoading(false);
+  }
+
+  React.useEffect(() => { if (open) load(); }, [open]);
+
+  async function onFilesSelected(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    const file = files[0]; // single for now; can expand to multi
+    const ext = file.name.includes(".") ? `.${file.name.split(".").pop()}` : "";
+    const key = `org/${orgId}/tx/${txId}/${crypto.randomUUID()}${ext}`;
+
+    setUploading(true); setProgress(0); setError(null);
+
+    // Upload to Storage
+    const upload = await supa.storage.from("receipts").upload(key, file, {
+      contentType: file.type || "application/octet-stream",
+      upsert: false,
+    });
+    if (upload.error) {
+      setError(upload.error.message);
+      setUploading(false);
+      return;
+    }
+
+    // Confirm (insert DB row)
+    const res = await fetch("/api/attachments/confirm", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tx_id: txId,
+        path: key,
+        file_name: file.name,
+        content_type: file.type || "application/octet-stream",
+        size_bytes: file.size,
+      }),
+    });
+
+    if (!res.ok) {
+      const j = await res.json().catch(() => ({}));
+      setError(j?.error ?? "Failed to confirm upload");
+    } else {
+      await load();
+    }
+
+    setUploading(false);
+  }
+
+  async function remove(id: string) {
+    if (!confirm("Delete this receipt? This will remove the file and mark it deleted.")) return;
+    const res = await fetch(`/api/attachments/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const j = await res.json().catch(() => ({}));
+      alert(j?.error ?? "Failed to delete");
+      return;
+    }
+    setItems(items.filter(i => i.id !== id));
+  }
+
+  async function openPreview(item: AttachmentRow) {
+    // Create a short-lived signed URL for viewing
+    const { data, error } = await supa.storage.from("receipts").createSignedUrl(item.path, 60);
+    if (error || !data) return alert(error?.message ?? "Could not get URL");
+    window.open(data.signedUrl, "_blank");
+  }
+
+  return (
+    <>
+      <Button variant="ghost" size="sm" onClick={() => setOpen(true)} className="gap-2">
+        <Paperclip className="h-4 w-4" /> Receipts
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Receipts</DialogTitle>
+            <DialogDescription>Attach images or PDFs to this transaction.</DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3">
+            <div className="rounded-lg border border-dashed p-4 text-sm">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="font-medium">Add a file</div>
+                  <div className="text-muted-foreground">PNG, JPG, WebP or PDF up to ~10MB.</div>
+                </div>
+                <label className="inline-flex cursor-pointer items-center gap-2">
+                  <Input type="file" className="hidden" accept="image/*,application/pdf" onChange={(e) => onFilesSelected(e.target.files)} />
+                  <Button variant="secondary" size="sm">Choose file</Button>
+                </label>
+              </div>
+              {uploading && (
+                <div className="mt-3 flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Progress value={progress} className="h-2 w-full" />
+                </div>
+              )}
+              {error && <div className="mt-2 text-sm text-red-600">{error}</div>}
+            </div>
+
+            <div className="mt-2">
+              <div className="mb-1 text-xs text-muted-foreground">{loading ? "Loading…" : `${items.length} file${items.length === 1 ? "" : "s"}`}</div>
+              <ScrollArea className="max-h-[320px] rounded-md border">
+                <div className="divide-y">
+                  {items.map((it) => (
+                    <div key={it.id} className="flex items-center gap-3 p-3">
+                      <Thumb kind={it.content_type} />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate font-medium">{it.file_name}</div>
+                        <div className="text-xs text-muted-foreground">{formatBytes(it.size_bytes)} • {new Date(it.uploaded_at).toLocaleString()}</div>
+                      </div>
+                      <Button variant="ghost" size="icon" onClick={() => openPreview(it)} aria-label="Open">
+                        <FileText className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" onClick={() => remove(it.id)} aria-label="Delete">
+                        <Trash2 className="h-4 w-4 text-red-600" />
+                      </Button>
+                    </div>
+                  ))}
+                  {!loading && items.length === 0 && (
+                    <div className="p-6 text-center text-sm text-muted-foreground">No receipts yet.</div>
+                  )}
+                </div>
+              </ScrollArea>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+function Thumb({ kind }: { kind: string }) {
+  if (kind.includes("pdf")) return <FileText className="h-5 w-5" />;
+  if (kind.startsWith("image/")) return <ImageIcon className="h-5 w-5" />;
+  return <Paperclip className="h-5 w-5" />;
+}
