@@ -15,12 +15,12 @@ import {
 } from "@/components/ui/dialog";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { useRouter } from "next/navigation";
+import { CURRENCIES } from "@/lib/money";
+import { DialogTriggerVariant } from "@/lib/types";
 
-const CURRENCIES = [ "NGN", "USD", "EUR", "GBP", "KES", "GHS", "ZAR"];
-
-export function CreateOrgDialog() {
+export function CreateOrgDialog({triggerType}: {triggerType?: DialogTriggerVariant}) {
   const [open, setOpen] = React.useState(false);
-  const [name, setName] = React.useState<string | undefined>();
+  const [name, setName] = React.useState<string | undefined>("");
   const [currency, setCurrency] = React.useState("NGN");
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -50,7 +50,7 @@ export function CreateOrgDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>Create new organization</Button>
+        <Button variant={triggerType as DialogTriggerVariant}>Create new organization</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

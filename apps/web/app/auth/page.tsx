@@ -1,15 +1,13 @@
 "use client";
-import React, { useState, useEffect } from "react";
-import { supabaseBrowser } from "@/lib/superbase-browser";
+import React, { useState } from "react";
+import { supabaseBrowser } from "@/lib/supabase/browser";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 
 export default function AuthPage() {
-  const params = useSearchParams();
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -19,11 +17,6 @@ export default function AuthPage() {
   const [mlEmail, setMlEmail] = useState("");
 
   const supabase = supabaseBrowser();
-
-  useEffect(() => {
-    const err = params.get("error");
-    if (err) setMessage(decodeURIComponent(err));
-  }, [params]);
 
   const handlePasswordSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,7 +43,7 @@ export default function AuthPage() {
 
   return (
     <div className="mx-auto max-w-md py-16">
-      <h1 className="text-2xl font-semibold mb-6">Sign in</h1>
+      <h1 className="mx-10 text-2xl font-semibold mb-6">Sign in</h1>
       <Tabs defaultValue="password" className="w-full">
         <TabsList className="grid grid-cols-2">
           <TabsTrigger value="password">Email & Password</TabsTrigger>

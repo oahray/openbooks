@@ -35,7 +35,7 @@ export function ActivityRow({ e }: { e: ActivityEvent }) {
 
 function buildSummary(e: ActivityEvent) {
   // Best-effort summary using common fields; adapt to your actual audit schema
-  const entity = e.entity_table;
+  const entity = e.entity_type;
   const name = e.before_json?.name;
   const id = e.entity_id;
   let s = "";

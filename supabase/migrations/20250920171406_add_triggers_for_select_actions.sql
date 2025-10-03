@@ -1,8 +1,8 @@
 -- =========
--- 3) Transaction & audit triggers
+-- Transaction & audit triggers
 -- =========
 -- Attach triggers to transactions
-create trigger tx_set_amount_base_bi
+create trigger tx_set_amount_base
 before insert or update of amount_txn_cents, txn_currency, fx_rate_to_base, org_id
 on transactions
 for each row

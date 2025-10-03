@@ -78,6 +78,7 @@ export function ActivityFilters() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All items</SelectItem>
+            <SelectItem value="transactions">Transactions</SelectItem>
             <SelectItem value="funds">Funds</SelectItem>
             <SelectItem value="categories">Categories</SelectItem>
           </SelectContent>

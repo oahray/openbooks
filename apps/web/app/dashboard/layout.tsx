@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { cookies } from 'next/headers'
-import { supabaseServerRSC } from "@/lib/supabase-clients";
+import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 import { OrgSwitcher } from "@/components/org/OrgSwitcher";
 import { SignOutButton } from "@/components/ui/AuthButton";
 import { getCurrentUser } from "@/lib/get-current-user";
@@ -41,7 +41,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <TopNav/>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-6">
-        <SessionProvider user={userSnapshot}>{children}</SessionProvider>;
+        <SessionProvider user={userSnapshot}>{children}</SessionProvider>
       </main>
     </div>
   );

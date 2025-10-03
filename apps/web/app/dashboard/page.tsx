@@ -1,4 +1,4 @@
-import { supabaseServerRSC } from "@/lib/supabase-clients";
+import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 import { getSelectedOrg } from "@/lib/get-selected-org";
 import { CreateOrgDialog } from "@/components/org/CreateOrgDialog";
 import { SettingsLink } from "@/components/common/SettingsLink";
@@ -16,7 +16,7 @@ export default async function DashboardPage() {
   // No orgs yet → empty state + create org dialog
   if (orgs.length === 0) {
     return (
-      <main className="mx-auto max-w-3xl py-12">
+      <main className="mx-auto max-w-3xl py-8">
         <h1 className="text-2xl font-semibold">
           Welcome{user?.email ? `, ${user.email}` : ""}
         </h1>
@@ -51,18 +51,14 @@ export default async function DashboardPage() {
     );
   }
 
-  const { data: events, error } = await supabase
+  const { data: events } = await supabase
     .from("audit_events")
     .select(
-      "id, created_at, action, entity_table, entity_id, before_json, after_json, actor_email:audit_events_actor_email"
+      "id, created_at, action, entity_type, entity_id, before_json, after_json, actor_email:audit_events_actor_email"
     )
     .eq("org_id", selected?.id)
     .order("created_at", { ascending: false })
     .limit(3);
-
-  if (error) {
-    console.log({ error })
-  }
 
   return (
     <main className="mx-auto max-w-5xl py-10 space-y-6">
@@ -117,7 +113,7 @@ export default async function DashboardPage() {
         <div className="rounded-xl border p-4">
           <h3 className="font-medium">Quick actions</h3>
           <ul className="mt-2 list-disc pl-4 text-sm text-muted-foreground space-y-1">
-            <li>New transaction</li>
+            <li>New Transaction</li>
             <li>Add fund</li>
             <li>Add category</li>
           </ul>
@@ -136,7 +132,7 @@ function summarize(e: ActivityEvent) {
   const afterName = e?.after_json?.name ?? e?.after_json?.title ?? e?.after_json?.label;
   const beforeName = e?.before_json?.name ?? e?.before_json?.title ?? e?.before_json?.label;
   const name = afterName ?? beforeName;
-  const entity = e?.entity_table ?? "item";
+  const entity = e?.entity_type ?? "item";
   if (name) return `${entity}: ${name}`;
   if (e?.entity_id) return `${entity} #${e.entity_id}`;
   return entity;

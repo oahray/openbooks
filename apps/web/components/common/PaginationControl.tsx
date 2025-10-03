@@ -48,7 +48,7 @@ export function PaginationControls({
           <PaginationPrevious
             href={!prevDisabled ? hrefFor(page - 1) : undefined}
             aria-disabled={prevDisabled}
-            size="large"
+            // size="large"
             className={prevDisabled ? "pointer-events-none opacity-50" : ""}
           />
         </PaginationItem>
@@ -61,7 +61,7 @@ export function PaginationControls({
                 href={it.active ? undefined : hrefFor(it.value)}
                 isActive={it.active}
                 aria-current={it.active ? "page" : undefined}
-                size="large"
+                // size="large"
                 // className={it.active ? "" : ""}
               >
                 {it.value}
@@ -77,7 +77,7 @@ export function PaginationControls({
           <PaginationNext
             href={!nextDisabled ? hrefFor(page + 1) : undefined}
             aria-disabled={nextDisabled}
-            size="large"
+            // size="large"
             className={nextDisabled ? "pointer-events-none opacity-50" : ""}
           />
         </PaginationItem>

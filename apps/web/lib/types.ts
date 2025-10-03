@@ -1,5 +1,5 @@
 // ---- Enums / literals
-export type OrgRole = "Owner" | "Treasurer" | "Auditor" | "Member";
+export type OrgRole = "Owner" | "Admin" | "Treasurer" | "Auditor" | "Member";
 export type CategoryType = "income" | "expense";
 export type TxStatus = "draft" | "review" | "approved";
 
@@ -32,18 +32,21 @@ export interface Transaction {
   org_id: string;
   fund_id: string;
   category_id: string;
-  amount: number;         // numeric → parsed as number by supabase-js
-  currency: string;       // ISO-4217
-  fx_rate: number | null;
-  amount_base: number | null;
-  description: string | null;
+  amount_txn_cents: number;     // BIGINT
+  txn_currency: string;
+  fx_rate_to_base: number;      // numeric
+  amount_base_cents: number;    // BIGINT
+  memo: string | null;
+  date: string;
   status: TxStatus;
   created_by: string;
   created_at: string;     // ISO string from Postgres timestamptz
   updated_at?: string;
-  reviewed_at?: string | null;
+  review_requested_at?: string | null;
   approved_at?: string | null;
+  approved_by: string;
   voided_at?: string | null;
+  voided_by: string;
 }
 
 export interface ActivityEventSnapshot {
@@ -60,7 +63,7 @@ export interface ActivityEvent {
   /** Comes from computed column audit_events_actor_email */
   actor_email?: string | null;
   action: "insert" | "update" | "delete" | string; // keep open for custom actions
-  entity_table: string;       // e.g., "transactions", "funds"
+  entity_type: string;       // e.g., "transactions", "funds"
   entity_id: string;
   before_json: ActivityEventSnapshot | null;    // JSONB → unknown; narrow when needed
   after_json: ActivityEventSnapshot | null;     // JSONB → unknown; narrow when needed
@@ -70,6 +73,7 @@ export interface ActivityEvent {
 // ---- Helpers used in UI props
 export interface LabeledId { id: string; name: string }
 export interface OrgSnapshot { id: string; name: string; base_currency?: string | null }
+export type DialogTriggerVariant = "link" | "default" | "destructive" | "outline" | "secondary" | "ghost" | null | undefined
 
 // Narrowers for before/after when you know the entity
 export function asTransaction(data: unknown): Transaction | null {
