@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { OBLogo } from "@/components/common/Logo";
+import Link from "next/link";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
@@ -8,9 +9,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <OBLogo />
           <nav className="hidden sm:flex items-center gap-4 text-sm">
-            <a href="/" className="text-slate-600 hover:text-slate-900">
+            <Link href="/" className="text-slate-600 hover:text-slate-900">
               Home
-            </a>
+            </Link>
           </nav>
         </div>
       </header>
@@ -34,9 +35,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <footer className="border-t border-slate-200/70">
         <div className="sticky bottom-0 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-4 text-xs text-slate-500 flex items-center justify-between">
           <p>© 2025 OpenBooks</p>
-          <a href="/" className="hover:text-slate-700">
+          <Link href="/" className="hover:text-slate-700">
             Back to site
-          </a>
+          </Link>
         </div>
       </footer>
     </div>

@@ -30,12 +30,12 @@ export async function GET(req: NextRequest) {
 
   const { data: cats } = await supa.from("categories").select("id, type").eq("org_id", orgId);
   const { data: funds } = await supa.from("funds").select("id, name").eq("org_id", orgId);
-  const catType = new Map((cats ?? []).map((c: any) => [c.id, c.type as string]));
-  const fundName = new Map((funds ?? []).map((f: any) => [f.id, f.name as string]));
+  const catType = new Map((cats ?? []).map((c) => [c.id, c.type as string]));
+  const fundName = new Map((funds ?? []).map((f) => [f.id, f.name as string]));
 
   type Agg = { income: number; expense: number };
   const byFund = new Map<string, Agg>();
-  (txs ?? []).forEach((t: any) => {
+  (txs ?? []).forEach((t) => {
     const type = catType.get(t.category_id);
     const agg = byFund.get(t.fund_id) ?? { income: 0, expense: 0 };
     if (type === "expense") agg.expense += t.amount_base_cents; else agg.income += t.amount_base_cents;

@@ -27,14 +27,14 @@ export async function BalancesByFundCard() {
 
   if (error) return null;
   const catType = new Map(
-    (cats ?? []).map((c: any) => [c.id, c.type as "income" | "expense"])
+    (cats ?? []).map((c) => [c.id, c.type as "income" | "expense"])
   );
   const names = new Map(
-    (funds ?? []).map((f: any) => [f.id, f.name as string])
+    (funds ?? []).map((f) => [f.id, f.name as string])
   );
 
   const byFund = new Map<string, number>();
-  (data ?? []).forEach((t: any) => {
+  (data ?? []).forEach((t) => {
     const sign = catType.get(t.category_id) === "expense" ? -1 : 1;
     byFund.set(
       t.fund_id,

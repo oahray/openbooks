@@ -1,6 +1,8 @@
+import Link from "next/link";
+
 export function OBLogo() {
   return (
-    <a href="/" className="inline-flex items-center gap-1 text-slate-900">
+    <Link href="/" className="inline-flex items-center gap-1 text-slate-900">
       <span className="inline-flex h-6 w-6 items-center justify-center rounded-xl bg-emerald-600/10 ring-1 ring-emerald-600/20">
         <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
           <path
@@ -23,6 +25,6 @@ export function OBLogo() {
         </svg>
       </span>
       <span className="font-semibold tracking-tight">OpenBooks</span>
-    </a>
+    </Link>
   );
 }

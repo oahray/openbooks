@@ -27,14 +27,6 @@ function PrimaryButton({ children }: React.PropsWithChildren) {
   )
 }
 
-function SecondaryLink({ children, href }: { children: React.ReactNode; href: string }) {
-  return (
-    <a href={href} className="text-sm font-medium text-emerald-800/80 hover:text-emerald-900 underline-offset-4 hover:underline">
-      {children}
-    </a>
-  )
-}
-
 function SectionHeading({ kicker, title, subtitle, id }: { kicker?: string; title: string; subtitle?: string; id?: string }) {
   return (
     <div id={id} className="mb-10 text-center">

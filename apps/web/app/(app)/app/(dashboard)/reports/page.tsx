@@ -63,19 +63,21 @@ export default async function ReportsPage({
     .gte("date", from)
     .lte("date", to);
 
+  if (error) console.error(error);
+
   const [{ data: cats }, { data: funds }] = await Promise.all([
     supa.from("categories").select("id, type, name").eq("org_id", selected.id),
     supa.from("funds").select("id, name").eq("org_id", selected.id),
   ]);
 
   const catById = new Map(
-    (cats ?? []).map((c: any) => [
+    (cats ?? []).map((c) => [
       c.id,
       { type: c.type as "income" | "expense", name: c.name as string },
     ])
   );
   const fundName = new Map(
-    (funds ?? []).map((f: any) => [f.id, f.name as string])
+    (funds ?? []).map((f) => [f.id, f.name as string])
   );
 
   let income = 0,
@@ -86,7 +88,7 @@ export default async function ReportsPage({
     { name: string; type: "income" | "expense"; amount: number }
   > = {};
 
-  (rows ?? []).forEach((t: any) => {
+  (rows ?? []).forEach((t) => {
     const c = catById.get(t.category_id);
     const type = c?.type ?? "income";
     const amt = t.amount_base_cents;
@@ -113,7 +115,7 @@ export default async function ReportsPage({
   }
 
   const byKey = new Map<string, number>(); // net in cents
-  (rows ?? []).forEach((t: any) => {
+  (rows ?? []).forEach((t) => {
     const meta = catById.get(t.category_id);
     const sign = meta?.type === "expense" ? -1 : 1;
     const d = new Date(`${t.date}T00:00:00`);

@@ -36,11 +36,11 @@ export async function GET(req: NextRequest) {
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   const { data: cats } = await supa.from("categories").select("id, type, name, org_id");
-  const catType = new Map((cats ?? []).map((c: any) => [c.id, { type: c.type as string, name: c.name as string, org: c.org_id as string }]));
+  const catType = new Map((cats ?? []).map((c) => [c.id, { type: c.type as string, name: c.name as string, org: c.org_id as string }]));
 
   // CSV: date, org_id, category, type, amount_base
   const lines = ["date,org_id,category,type,amount_base"];
-  (txs ?? []).forEach((t: any) => {
+  (txs ?? []).forEach((t) => {
     const c = catType.get(t.category_id);
     const sign = c?.type === "expense" ? -1 : 1;
     const amt = sign * t.amount_base_cents / 100;

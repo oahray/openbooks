@@ -2,7 +2,6 @@ import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 import { getSelectedOrg } from "@/lib/get-selected-org";
 import { AddTransactionDialog } from "@/components/transactions/AddTransactionDialog";
 import { TransactionFilters } from "@/components/transactions/TransactionFilters";
-import { InlineEditableText } from "@/components/transactions/InlineEditableText";
 import type { Category, Transaction, CategoryType } from "@/lib/types";
 import { PaginationControls } from "@/components/common/PaginationControl";
 import { money } from "@/lib/money";

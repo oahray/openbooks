@@ -29,11 +29,11 @@ export async function GET(req: NextRequest) {
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   const { data: cats } = await supa.from("categories").select("id, type, name").eq("org_id", orgId);
-  const catMeta = new Map((cats ?? []).map((c: any) => [c.id, { type: c.type as string, name: c.name as string }]));
+  const catMeta = new Map((cats ?? []).map((c) => [c.id, { type: c.type as string, name: c.name as string }]));
 
   type Agg = { income: number; expense: number };
   const byCat = new Map<string, Agg>();
-  (txs ?? []).forEach((t: any) => {
+  (txs ?? []).forEach((t) => {
     const meta = catMeta.get(t.category_id);
     const agg = byCat.get(t.category_id) ?? { income: 0, expense: 0 };
     if (meta?.type === "expense") agg.expense += t.amount_base_cents; else agg.income += t.amount_base_cents;

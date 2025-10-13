@@ -24,7 +24,7 @@ export function NetTrendChart({
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey="date" fontSize={12} tickMargin={8} />
           <YAxis fontSize={12} tickFormatter={(v) => fmt(Number(v)).replace(/[^0-9.,-]+/g, "")} />
-          <Tooltip formatter={(value: any) => fmt(Number(value))} />
+          <Tooltip formatter={(value) => fmt(Number(value))} />
           <Line type="monotone" dataKey="net" dot={false} />
         </LineChart>
       </ResponsiveContainer>
