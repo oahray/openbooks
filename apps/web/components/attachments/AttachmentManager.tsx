@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 import { Paperclip, FileText, Trash2, Image as ImageIcon, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export type AttachmentRow = {
   id: string;
@@ -32,6 +33,7 @@ export function AttachmentManager({ orgId, txId }: { orgId: string; txId: string
   const [error, setError] = React.useState<string | null>(null);
 
   const supa = supabaseBrowser();
+  const router = useRouter()
 
   async function load() {
     setLoading(true);
@@ -89,6 +91,7 @@ export function AttachmentManager({ orgId, txId }: { orgId: string; txId: string
     }
 
     setUploading(false);
+    router.refresh();
   }
 
   async function remove(id: string) {
@@ -129,7 +132,7 @@ export function AttachmentManager({ orgId, txId }: { orgId: string; txId: string
                   <div className="text-muted-foreground">PNG, JPG, WebP or PDF up to ~10MB.</div>
                 </div>
                 <label className="inline-flex cursor-pointer items-center gap-2">
-                  <Input type="file" className="hidden" accept="image/*,application/pdf" onChange={(e) => onFilesSelected(e.target.files)} />
+                  <Input type="file" className="" accept="image/*,application/pdf" onChange={(e) => onFilesSelected(e.target.files)} />
                   <Button variant="secondary" size="sm">Choose file</Button>
                 </label>
               </div>

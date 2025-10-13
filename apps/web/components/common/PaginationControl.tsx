@@ -12,7 +12,7 @@ import {
 
 type Props = {
   page: number;                 // current page (1-based)
-  baseHref: string;             // e.g. "/dashboard/activity"
+  baseHref: string;             // e.g. "/app/activity"
   totalPages?: number;          // use this if you have a count
   hasMore?: boolean;            // alternative if using fetch-(pageSize+1)
   showPages?: boolean;          // render 1 … N with ellipses when totalPages known

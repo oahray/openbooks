@@ -48,8 +48,8 @@ export default async function FundsPage({
     <main className="space-y-6">
       <Breadcrumbs
         items={[
-          { href: "/dashboard", label: selected.name },
-          { href: "/dashboard/settings", label: "Settings" },
+          { href: "/app", label: selected.name },
+          { href: "/app/settings", label: "Settings" },
           { label: "Funds" },
         ]}
       />

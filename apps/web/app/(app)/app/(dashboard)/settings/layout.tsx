@@ -6,7 +6,7 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
     <div className="mx-auto max-w-6xl py-4">
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-xl font-semibold">Settings</h1>
-        <Link href="/dashboard" className="text-sm underline">
+        <Link href="/app" className="text-sm underline">
           Back to Overview
         </Link>
       </div>

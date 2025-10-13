@@ -25,7 +25,7 @@ export default function AuthPage() {
     const { error } = await supabase.auth.signInWithPassword({ email: siEmail, password: siPassword });
     setLoading(false);
     if (error) return setMessage(error.message);
-    window.location.assign("/");
+    window.location.assign("/app");
   };
 
   const handleMagicLink = async (e: React.FormEvent) => {

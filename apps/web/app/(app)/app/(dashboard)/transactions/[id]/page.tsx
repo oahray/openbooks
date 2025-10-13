@@ -1,6 +1,3 @@
-// =============================
-// File: apps/web/app/dashboard/transactions/[id]/page.tsx
-// =============================
 import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 import { getSelectedOrg } from "@/lib/get-selected-org";
 import { notFound } from "next/navigation";
@@ -13,6 +10,7 @@ import { SubmitTxButton } from "@/components/transactions/SubmitTxButton";
 import { ReturnTxButton } from "@/components/transactions/ReturnTxButton";
 import { VoidTxButton } from "@/components/transactions/VoidTxButton";
 import { money } from "@/lib/money";
+import Image from "next/image";
 
 export const dynamic = "force-dynamic";
 
@@ -74,9 +72,10 @@ export default async function TxDetail({
       .maybeSingle(),
     supa
       .from("attachments")
-      .select("id", { count: "exact", head: true })
+      .select("id, path, file_name, content_type, size_bytes, uploaded_at", { count: "exact" })
       .eq("tx_id", id)
-      .is("deleted_at", null),
+      .is("deleted_at", null)
+      .order("uploaded_at", { ascending: false }),
     supa
       .from("audit_events")
       .select(
@@ -94,14 +93,16 @@ export default async function TxDetail({
 
   const amountFmt = money.format(tx.amount_txn_cents, tx.txn_currency);
 
+  console.log({attachments})
+
   return (
     <main className="mx-auto max-w-5xl py-6 space-y-6">
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Link href="/dashboard/transactions" className="underline">
+        <Link href="/app/transactions" className="underline">
           Transactions
         </Link>
         <span>/</span>
-        <span className="truncate">{tx.memo ?? tx.id}</span>
+        <span className="truncate">{tx.id}</span>
       </div>
 
       <header className="rounded-xl border p-5">
@@ -135,10 +136,15 @@ export default async function TxDetail({
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Info label="Memo" value={tx.memo ?? "—"} />
             <Info label="Currency" value={tx.txn_currency} />
-            <Info label="FX → Base" value={String(tx.fx_rate_to_base)} />
+            {tx.txn_currency !== selected.base_currency && <Info label={`FX rate (${tx.txn_currency} → ${selected.base_currency})`} value={String(tx.fx_rate_to_base)} />}
+
+            <Info
+              label="Transaction Amount"
+              value={money.format(tx.amount_txn_cents, tx.txn_currency)}
+            />
             <Info
               label="Base Amount"
-              value={`${(tx.amount_base_cents / 100).toFixed(2)}`}
+              value={money.format(tx.amount_base_cents, selected.base_currency as string)}
             />
             <Info
               label="Created"
@@ -163,7 +169,7 @@ export default async function TxDetail({
           <div className="rounded-xl border p-4">
             <AttachmentsButton orgId={selected.id} txId={tx.id as string} />
           </div>
-          <div>{attachments?.map((att) => (<span key={att.id}>{att.id}</span>))}</div>
+          <div>{attachments?.map((att) => (<span key={att.id}><Image alt={att.file_name} src={`/${att.path}`} width={200} height={200}/></span>))}</div>
         </TabsContent>
 
         <TabsContent value="activity">

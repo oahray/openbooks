@@ -4,12 +4,16 @@ import { CreateOrgDialog } from "@/components/org/CreateOrgDialog";
 import { SettingsLink } from "@/components/common/SettingsLink";
 import Link from "next/link";
 import { ActivityEvent } from "@/lib/types";
+import { BalancesByFundCard } from "./(overview)/_balances-card";
+import { redirect } from "next/navigation";
 
 export default async function DashboardPage() {
   const supabase = supabaseServerRSC();
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  if (!user) { redirect("/auth") }
 
   const { orgs, selected } = await getSelectedOrg();
 
@@ -79,16 +83,11 @@ export default async function DashboardPage() {
 
       {/* Overview cards — wire these to real queries next */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded-xl border p-4">
-          <h3 className="font-medium">Balances</h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Per-fund running balances (scoped to org {selected?.name})
-          </p>
-        </div>
+        <BalancesByFundCard />
         <div className="rounded-xl border p-4">
           <div className="flex items-center justify-between">
             <h3 className="font-medium">Recent activity</h3>
-            <Link href="/dashboard/activity" className="text-sm underline">See all</Link>
+            <Link href="/app/activity" className="text-sm underline">See all</Link>
           </div>
 
           {(!events || events.length === 0) ? (

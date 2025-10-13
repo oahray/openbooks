@@ -3,7 +3,6 @@ import { supabaseServerRoute } from "@/lib/supabase/server-route";
 import { money } from "@/lib/money";
 import { getCurrentUser } from "@/lib/get-current-user";
 
-// app/api/transactions/route.ts (POST)
 type TxCreateBody = {
   org_id: string;
   fund_id: string;

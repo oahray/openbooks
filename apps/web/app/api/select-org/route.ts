@@ -5,6 +5,6 @@ export async function POST(req: Request) {
   if (!org_id) return NextResponse.json({ error: "org_id required" }, { status: 400 });
 
   const res = NextResponse.json({ ok: true });
-  res.cookies.set("org_id", org_id, { path: "/" });
+  res.cookies.set("org_id", org_id, { path: "/app" });
   return res;
 }

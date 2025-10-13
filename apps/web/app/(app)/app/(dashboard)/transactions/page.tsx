@@ -56,7 +56,7 @@ export default async function TransactionsPage({
   } = await searchParams;
 
   // Filters
-  const pageSize = 2;
+  const pageSize = 10;
   const page = Number(pageParam ?? 1) || 1;
   const offset = (page - 1) * pageSize;
 
@@ -181,7 +181,7 @@ export default async function TransactionsPage({
                 <tr key={t.id} className="border-t">
                   <td className="px-3 py-2">
                     <Link
-                      href={`/dashboard/transactions/${t.id}`}
+                      href={`/app/transactions/${t.id}`}
                       className="underline"
                     >
                       {new Date(t.date).toLocaleDateString()}
@@ -197,16 +197,7 @@ export default async function TransactionsPage({
                     className="px-3 py-2 max-w-[280px] truncate"
                     title={t.memo ?? ""}
                   >
-                    {t.status !== "approved" ? (
-                      <InlineEditableText
-                        id={t.id as string}
-                        value={t.memo ?? ""}
-                        field="memo"
-                        placeholder="—"
-                      />
-                    ) : (
-                      t.memo ?? "—"
-                    )}
+                    {t.memo ?? "—"}
                   </td>
                   <td
                     className={`px-3 py-2 text-right tabular-nums ${categoryTypeColorClass(
@@ -227,16 +218,18 @@ export default async function TransactionsPage({
                     </span>
                   </td>
                   <td className="px-3 py-2 text-right">
-                    <Link
-                      href={`/dashboard/transactions/${t.id}#receipts`}
-                      className="inline-flex items-center gap-1 underline"
-                    >
-                      <Paperclip className="h-4 w-4" />
-                      <span>
-                        {" "}
-                        view {attachmentCounts.get(t.id as string) ?? 0}
-                      </span>
-                    </Link>
+                    {!!attachmentCounts.get(t.id as string) && (
+                      <Link
+                        href={`/app/transactions/${t.id}#receipts`}
+                        className="inline-flex items-center gap-1 underline"
+                      >
+                        <Paperclip className="h-4 w-4" />
+                        <span>
+                          {" "}
+                          view {attachmentCounts.get(t.id as string) ?? 0}
+                        </span>
+                      </Link>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -249,7 +242,7 @@ export default async function TransactionsPage({
         <PaginationControls
           page={page}
           totalPages={totalPages}
-          baseHref="/dashboard/transactions"
+          baseHref="/app/transactions"
           showPages
           siblingCount={1}
           boundaryCount={1}

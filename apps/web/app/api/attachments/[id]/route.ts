@@ -1,4 +1,3 @@
-// apps/web/app/api/attachments/[id]/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServerRoute } from "@/lib/supabase/server-route";
 import { supabaseAdmin } from "@/lib/supabase/admin";

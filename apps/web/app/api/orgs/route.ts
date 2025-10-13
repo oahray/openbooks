@@ -28,7 +28,7 @@ export async function POST(req: Request) {
 
   // Switch to the newly created org
   const res =  NextResponse.json({ id: org_id });
-  res.cookies.set("org_id", org_id, { path: "/" });
+  res.cookies.set("org_id", org_id, { path: "/app" });
 
   return res
 }

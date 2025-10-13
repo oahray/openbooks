@@ -1,6 +1,3 @@
-// =============================
-// File: apps/web/components/transactions/ReturnTxButton.tsx
-// =============================
 "use client";
 import { useRouter } from "next/navigation";
 

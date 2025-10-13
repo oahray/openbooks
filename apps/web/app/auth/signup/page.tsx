@@ -31,7 +31,7 @@ export default function SignupPage() {
     setLoading(false);
     if (error) return setMessage(error.message);
     // setMessage("Account created. You can now sign in.");
-    window.location.assign("/");
+    window.location.assign("/app");
   };
 
   return (

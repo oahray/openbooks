@@ -43,7 +43,7 @@ export function CreateOrgDialog({triggerType}: {triggerType?: DialogTriggerVaria
     }
     setOpen(false);
     setName(undefined);
-    router.replace("/");
+    router.replace("/app");
     router.refresh();
   };
 

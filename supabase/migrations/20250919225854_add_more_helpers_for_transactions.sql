@@ -219,7 +219,7 @@ begin
     -- allow only timestamps to be filled (no content edits)
     if (new.status <> 'approved') or
        (new.amount_txn_cents <> old.amount_txn_cents) or
-       (new.currency <> old.currency) or
+       (new.txn_currency <> old.txn_currency) or
        (new.fx_rate <> old.fx_rate) or
        (new.amount_base_cents <> old.amount_base_cents) or
        (new.description is distinct from old.description) or

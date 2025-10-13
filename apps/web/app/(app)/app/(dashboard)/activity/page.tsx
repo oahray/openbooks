@@ -25,7 +25,7 @@ export default async function ActivityPage({
 
   const supabase = supabaseServerRSC();
 
-  const limit = 10;
+  const limit = 25;
   const page = Number((await searchParams).page ?? 1) || 1;
   const offset = (page - 1) * limit;
 
@@ -78,7 +78,7 @@ export default async function ActivityPage({
         <PaginationControls
           page={page}
           totalPages={totalPages}
-          baseHref="/dashboard/activity"
+          baseHref="/app/activity"
           showPages
           siblingCount={1}
           boundaryCount={1}

@@ -14,7 +14,7 @@ export function SettingsLink({ className = "" }: { className?: string }) {
       aria-label="Open settings"
       title="Open settings"
     >
-      <Link href="/dashboard/settings">
+      <Link href="/app/settings">
         <Settings className="h-15 w-15" />
       </Link>
     </Button>

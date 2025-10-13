@@ -1,6 +1,3 @@
-// =============================
-// File: apps/web/components/transactions/InlineEditableText.tsx
-// =============================
 "use client";
 import * as React from "react";
 import { Input } from "@/components/ui/input";

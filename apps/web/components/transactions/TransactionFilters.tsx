@@ -69,7 +69,7 @@ export function TransactionFilters({
         onChange={(e) => setQ(e.target.value)}
       />
       <Select value={status} onValueChange={setStatus}>
-        <SelectTrigger className="h-9 w-[140px]">
+        <SelectTrigger className="h-9 w-[110px]">
           <SelectValue placeholder="Status" />
         </SelectTrigger>
         <SelectContent>
@@ -93,7 +93,7 @@ export function TransactionFilters({
         </SelectContent>
       </Select>
       <Select value={cat} onValueChange={setCat}>
-        <SelectTrigger className="h-9 w-[180px]">
+        <SelectTrigger className="h-9 w-[160px]">
           <SelectValue placeholder="Category" />
         </SelectTrigger>
         <SelectContent>
@@ -105,26 +105,23 @@ export function TransactionFilters({
           ))}
         </SelectContent>
       </Select>
-      <span className="flex flex-row items-center">
+      <span className="flex flex-row justify-between items-center">
         <Input
           placeholder="Start date"
           type="date"
-          className="h-9 flex-column"
+          className="h-9 max-w-[160px] flex-column"
           value={from}
           onChange={(e) => setFrom(e.target.value)}
         />
-        <span className="text-muted-foreground flex-column">
-          <ChevronsLeftRightEllipsis />
-        </span>
+        <span className="text-muted-foreground">to</span>
         <Input
           placeholder="End date"
           type="date"
-          className="h-9 flex-column"
+          className="h-9 max-w-[160px]"
           value={to}
           onChange={(e) => setTo(e.target.value)}
         />
       </span>
-      <span>
         <Button size="sm" variant="secondary" onClick={apply}>
           Apply
         </Button>
@@ -133,7 +130,6 @@ export function TransactionFilters({
             Reset filters
           </Button>
         }
-      </span>
     </div>
   );
 }
