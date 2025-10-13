@@ -8,14 +8,14 @@ export function SettingsLink({ className = "" }: { className?: string }) {
   const btn = (
     <Button
       asChild
-      variant="ghost"
-      size="icon"
+      variant="outline"
+      size="lg"
       className={className}
       aria-label="Open settings"
       title="Open settings"
     >
       <Link href="/app/settings">
-        <Settings className="h-15 w-15" />
+        <Settings className="" width="35" height="35" />
       </Link>
     </Button>
   );

@@ -18,10 +18,16 @@ export async function middleware(req: NextRequest) {
 
   // Optional: bounce authed users away from /auth
   if (req.nextUrl.pathname.startsWith("/auth")) {
+    const url = req.nextUrl.clone();
     const { data: { user } } = await supabase.auth.getUser();
+
     if (user) {
-      const url = req.nextUrl.clone();
       url.pathname = "/app";
+      return NextResponse.redirect(url);
+    }
+
+    if (req.nextUrl.pathname === "/auth/signup") {
+      url.pathname = "/";
       return NextResponse.redirect(url);
     }
   }

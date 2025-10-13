@@ -42,7 +42,7 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md py-16">
+    <div className="mx-auto max-w-md text-center items-center">
       <h1 className="mx-10 text-2xl font-semibold mb-6">Sign in</h1>
       <Tabs defaultValue="password" className="w-full">
         <TabsList className="grid grid-cols-2">
@@ -61,7 +61,7 @@ export default function AuthPage() {
               <Input id="si-password" type="password" required value={siPassword} onChange={(e) => setSiPassword(e.target.value)} />
             </div>
             <Button type="submit" disabled={loading}>{loading ? "Signing in…" : "Sign in"}</Button>
-            <p className="text-sm mt-2">Don’t have an account? <Link href="/auth/signup" className="underline">Sign up</Link></p>
+            <p className="text-sm mt-2">Don’t have an account? <Link href="/#join" className="underline">Join OpenBooks</Link></p>
           </form>
         </TabsContent>
 
@@ -72,7 +72,7 @@ export default function AuthPage() {
               <Input id="ml-email" type="email" required value={mlEmail} onChange={(e) => setMlEmail(e.target.value)} />
             </div>
             <Button type="submit" disabled={loading}>{loading ? "Sending…" : "Send magic link"}</Button>
-            <p className="text-sm mt-2">Don’t have an account? <Link href="/auth/signup" className="underline">Sign up</Link></p>
+            <p className="text-sm mt-2">Don’t have an account? <Link href="/#join" className="underline">Join OpenBooks</Link></p>
           </form>
         </TabsContent>
       </Tabs>

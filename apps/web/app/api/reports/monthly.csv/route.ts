@@ -4,6 +4,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServerRoute } from "@/lib/supabase/server-route";
 
+function slug(s: string) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""); }
+
 export async function GET(req: NextRequest) {
   const supa = supabaseServerRoute();
   const { data: { session } } = await supa.auth.getSession();
@@ -12,7 +14,12 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const from = searchParams.get("from");
   const to = searchParams.get("to");
+  const orgId = searchParams.get("org_id");
   if (!from || !to) return NextResponse.json({ error: "from/to required" }, { status: 400 });
+  if (!orgId) return NextResponse.json({ error: "org_id required" }, { status: 400 });
+
+  const { data: org, error: orgErr } = await supa.from("orgs").select("id,name").eq("id", orgId).single();
+  if (orgErr) return NextResponse.json({ error: orgErr.message }, { status: 400 });
 
   // Determine caller's orgs (could pass org_id via cookie/param; here we expect UI to filter by selected org)
   // If you store selected org in a cookie, resolve it; for simplicity assume a single org in context would be passed as header or param later.
@@ -44,7 +51,7 @@ export async function GET(req: NextRequest) {
   return new NextResponse(lines.join("\n"), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="monthly_${from}_${to}.csv"`,
+      "Content-Disposition": `attachment; filename="${slug(org!.name)}_monthly_${from}_${to}.csv"`,
       "Cache-Control": "no-store",
     }
   });

@@ -22,13 +22,13 @@ export function ReportFilters() {
     setOrDel("from", from);
     setOrDel("to", to);
     router.replace(`${path}?${params.toString()}`);
-    router.refresh();
+    // router.refresh();
   }
 
   function reset() { router.replace(path); router.refresh(); }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap w-full items-center gap-2">
       <Input type="date" className="h-9" value={from} onChange={(e) => setFrom(e.target.value)} />
       <span className="text-muted-foreground">to</span>
       <Input type="date" className="h-9" value={to} onChange={(e) => setTo(e.target.value)} />
