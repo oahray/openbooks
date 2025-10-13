@@ -1,6 +1,5 @@
 "use client";
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -8,11 +7,6 @@ import { Label } from "@/components/ui/label";
 import Link from "next/link";
 
 export default function SignupPage() {
-  // For now redirect to join section in landing page
-  // Until we fully open to public
-  const router = useRouter();
-  router.replace("/#join")
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [password2, setPassword2] = useState("");

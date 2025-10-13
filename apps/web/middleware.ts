@@ -6,6 +6,7 @@ import type { NextRequest } from "next/server";
 export async function middleware(req: NextRequest) {
   const res = NextResponse.next();
   const supabase = supabaseServerRoute();
+  const isProduction  = process.env.NEXT_PUBLIC_NODE_ENV === "production";
 
   if (req.nextUrl.pathname.startsWith("/app")) {
     const { data: { user } } = await supabase.auth.getUser();
@@ -26,7 +27,7 @@ export async function middleware(req: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    if (req.nextUrl.pathname === "/auth/signup") {
+    if (isProduction && req.nextUrl.pathname === "/auth/signup") {
       url.pathname = "/";
       return NextResponse.redirect(url);
     }
