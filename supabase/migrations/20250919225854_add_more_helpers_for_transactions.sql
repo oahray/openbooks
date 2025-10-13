@@ -2,99 +2,185 @@
 -- Secure RPCs for status transitions & soft delete
 -- =========
 -- Move to review
-create or replace function app_tx_submit(p_id uuid)
-returns void language plpgsql security invoker as $$
-begin
-  update transactions
-    set status = 'review'
-  where id = p_id
-    and org_id in (select org_id from members where user_id = auth.uid())
-    and status = 'draft';
-end $$;
-
--- Approve transaction
-create or replace function app_tx_approve(p_tx uuid)
+create or replace function app_tx_submit(tx_id uuid)
 returns transactions
 language plpgsql
 security definer
 set search_path = public
 as $$
 declare
-  v_tx transactions;
-  v_org uuid;
-  v_user uuid := auth.uid();
+  before_tx transactions;
+  after_tx  transactions;
+  v_org uuid; v_user uuid := auth.uid();
 begin
-  select * into v_tx from transactions where id = p_tx for update;
+  select * into before_tx from transactions where id = tx_id for update;
   if not found then raise exception 'transaction not found'; end if;
-  v_org := v_tx.org_id;
+
+  v_org := before_tx.org_id;
+  if not app_is_org_role(v_user, v_org, array['Owner','Admin','Treasurer']) then
+    raise exception 'not authorized';
+  end if;
+  if before_tx.status <> 'draft' then
+    raise exception 'only draft can be submitted';
+  end if;
+
+  perform set_config('app.audit_suppress','1', true);
+
+  update transactions
+     set status = 'review'
+   where id = tx_id
+   returning * into after_tx;
+
+  perform set_config('app.audit_suppress', null, true);
+
+  perform app_write_audit(
+    v_org, 'request_review', 'transactions', tx_id,
+    to_jsonb(before_tx), to_jsonb(after_tx)
+  );
+  return after_tx;
+end;
+$$;
+
+-- Approve transaction
+create or replace function app_tx_approve(tx_id uuid)
+returns transactions
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  before_tx transactions;
+  after_tx  transactions;
+  v_org     uuid;
+  v_user    uuid := auth.uid();
+begin
+  -- lock the row to avoid race conditions
+  select * into before_tx
+  from transactions
+  where id = tx_id
+  for update;
+
+  if not found then
+    raise exception 'transaction not found';
+  end if;
+
+  v_org := before_tx.org_id;
 
   if not app_is_org_role(v_user, v_org, array['Owner','Admin','Treasurer']) then
     raise exception 'not authorized';
   end if;
-  if v_tx.status not in ('draft','review') then
+
+  if before_tx.status not in ('draft','review') then
     raise exception 'only draft/review can be approved';
   end if;
 
-  update transactions
-  set status = 'approved', approved_by = v_user, approved_at = now()
-  where id = p_tx
-  returning * into v_tx;
+  -- Suppress the generic UPDATE audit; we will write a custom 'approve' event
+  perform set_config('app.audit_suppress','1', true);
 
-  perform trg_write_audit('approve') from (select null) as t; -- no-op to satisfy call path
-  return v_tx;
+  update transactions
+     set status = 'approved',
+         approved_by = v_user,
+         approved_at = now()
+   where id = tx_id
+   returning * into after_tx;
+
+  -- Clear the flag for safety
+  perform set_config('app.audit_suppress', null, true);
+
+  perform app_write_audit(
+    v_org,
+    'approve',
+    'transactions',
+    tx_id,
+    to_jsonb(before_tx),
+    to_jsonb(after_tx)
+  );
+
+  return after_tx;
 end;
 $$;
 
--- Return to draft with optional note (store note in memo suffix)
-create or replace function app_tx_return(p_tx uuid, p_note text default null)
+
+-- Return transaction to draft
+create or replace function app_tx_return(tx_id uuid, p_note text)
 returns transactions
 language plpgsql
 security definer
 set search_path = public
 as $$
 declare
-  v_tx transactions;
-  v_org uuid;
-  v_user uuid := auth.uid();
+  before_tx transactions;
+  after_tx  transactions;
+  v_org uuid; v_user uuid := auth.uid();
 begin
-  select * into v_tx from transactions where id = p_tx for update;
+  select * into before_tx from transactions where id = tx_id for update;
   if not found then raise exception 'transaction not found'; end if;
-  v_org := v_tx.org_id;
 
-  if not app_is_org_role(v_user, v_org, array['Owner','Treasurer']) then
+  v_org := before_tx.org_id;
+  if not app_is_org_role(v_user, v_org, array['Owner','Admin','Treasurer']) then
     raise exception 'not authorized';
   end if;
-  if v_tx.status not in ('draft','review') then
-    raise exception 'only draft/review can be returned';
+  if before_tx.status <> 'review' then
+    raise exception 'only review can be returned to draft';
   end if;
 
-  update transactions
-  set status = 'draft', memo = coalesce(memo,'') || case when p_note is not null then ' [RETURN NOTE: '||p_note||']' else '' end
-  where id = p_tx
-  returning * into v_tx;
+  perform set_config('app.audit_suppress','1', true);
 
-  perform trg_write_audit('return') from (select null) as t;
-  return v_tx;
+  update transactions
+     set status = 'draft',
+         memo = coalesce(memo,'') || case when p_note is not null then ' [RETURN NOTE: '||p_note||']' else '' end
+   where id = tx_id
+   returning * into after_tx;
+
+  perform set_config('app.audit_suppress', null, true);
+
+  perform app_write_audit(
+    v_org, 'return_to_draft', 'transactions', tx_id,
+    to_jsonb(before_tx), to_jsonb(after_tx)
+  );
+  return after_tx;
 end;
 $$;
 
 -- Void (soft delete)
-create or replace function app_tx_void(p_id uuid)
-returns void language plpgsql security invoker as $$
+create or replace function app_tx_void(tx_id uuid)
+returns transactions
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  before_tx transactions;
+  after_tx  transactions;
+  v_org uuid; v_user uuid := auth.uid();
 begin
-  if not app_is_org_role(auth.uid(),
-      (select org_id from transactions where id = p_id),
-      array['Owner','Treasurer']) then
-    raise exception 'Not allowed';
+  select * into before_tx from transactions where id = tx_id for update;
+  if not found then raise exception 'transaction not found'; end if;
+
+  v_org := before_tx.org_id;
+  if not app_is_org_role(v_user, v_org, array['Owner','Admin','Treasurer']) then
+    raise exception 'not authorized';
+  end if;
+  if before_tx.voided_at is not null then
+    raise exception 'already voided';
   end if;
 
-  update transactions
-     set voided_at = now()
-   where id = p_id
-     and voided_at is null;
+  perform set_config('app.audit_suppress','1', true);
 
-  perform trg_write_audit('void') from (select null) as t;
-end $$;
+  update transactions
+     set voided_at = now(), voided_by = v_user
+   where id = tx_id
+   returning * into after_tx;
+
+  perform set_config('app.audit_suppress', null, true);
+
+  perform app_write_audit(
+    v_org, 'void', 'transactions', tx_id,
+    to_jsonb(before_tx), to_jsonb(after_tx)
+  );
+  return after_tx;
+end;
+$$;
 
 
 -- Calculate base amount and normalize fx
@@ -132,10 +218,10 @@ begin
   if old.status = 'approved' and row(new.*) is distinct from row(old.*) then
     -- allow only timestamps to be filled (no content edits)
     if (new.status <> 'approved') or
-       (new.amount <> old.amount) or
-       (new.currency <> old.currency) or
+       (new.amount_txn_cents <> old.amount_txn_cents) or
+       (new.txn_currency <> old.txn_currency) or
        (new.fx_rate <> old.fx_rate) or
-       (new.amount_base <> old.amount_base) or
+       (new.amount_base_cents <> old.amount_base_cents) or
        (new.description is distinct from old.description) or
        (new.fund_id <> old.fund_id) or
        (new.category_id <> old.category_id)
@@ -159,7 +245,7 @@ begin
 
   -- stamp transition times
   if was <> 'review' and will = 'review' then
-    new.reviewed_at := now();
+    new.review_requested_at := now();
   end if;
   if was <> 'approved' and will = 'approved' then
     new.approved_at := now();

@@ -8,7 +8,7 @@ export async function POST(req: Request) {
     httpOnly: true,
     sameSite: "lax",
     maxAge: 60 * 60 * 24 * 90, // 90 days
-    path: "/",
+    path: "/app",
   });
   return res;
 }

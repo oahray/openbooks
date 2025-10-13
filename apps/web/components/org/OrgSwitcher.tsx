@@ -47,7 +47,7 @@ export function OrgSwitcher({
             {o.name}
           </SelectItem>
         ))}
-        <CreateOrgDialog />
+        <CreateOrgDialog triggerType="outline" />
       </SelectContent>
     </Select>
   );

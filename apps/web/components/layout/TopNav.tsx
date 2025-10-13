@@ -5,20 +5,21 @@ import { usePathname } from "next/navigation";
 import clsx from "clsx";
 
 const items = [
-  { href: "/dashboard", label: "Overview" },
-  { href: "/dashboard/activity", label: "Activity" },
-  { href: "/dashboard/settings", label: "Settings" },
+  { href: "/app", label: "Overview" },
+  { href: "/app/transactions", label: "Transactions" },
+  { href: "/app/activity", label: "Activity" },
+  { href: "/app/settings", label: "Settings" },
 ];
 
 export function TopNav() {
   const pathname = usePathname();
-  const dashboardPath = "/dashboard"
+  const dashboardPath = "/app"
   return (
     <div className="mx-auto max-w-7xl flex items-center gap-3">
     <nav className="border-b">
       <ul className="flex gap-6 px-4 text-sm">
         {items.map((it) => {
-          let active = it.href === dashboardPath ? it.href === pathname : pathname.startsWith(it.href);
+          const active = it.href === dashboardPath ? it.href === pathname : pathname.startsWith(it.href);
           return (
             <li key={it.href}>
               <Link

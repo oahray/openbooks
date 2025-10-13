@@ -120,3 +120,36 @@
     @apply bg-background text-foreground;
   }
 }
+@layer utilities {
+  /* subtle idle hover after opening */
+  @keyframes ob-page-hover {
+    0%,100% { transform: translateY(0) }
+    50%     { transform: translateY(-4px) }
+  }
+
+  /* gentle float after they’ve landed */
+  @keyframes ob-sway {
+    0% { transform: translateX(0) rotate(0) }
+    50% { transform: translateX(35px) rotate(.4deg) }
+    100% { transform: translateX(0) rotate(0) }
+  }
+  .ob-sway {
+    animation-name: ob-sway;
+    animation-duration: 8s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-delay: var(--ob-float-delay, 2.4s);
+  }
+
+  /* global float for the whole SVG wrapper (kept from before) */
+  @keyframes ob-float {
+    0% { transform: translateY(0) }
+    50% { transform: translateY(-12px) }
+    100% { transform: translateY(0) }
+  }
+  .ob-animate-float { animation: ob-float 10s ease-in-out infinite; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ob-page-left, .ob-page-right, .ob-fly-out, .ob-sway, .ob-animate-float { animation: none !important; }
+  }
+}

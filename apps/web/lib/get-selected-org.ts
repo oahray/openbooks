@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
-import { supabaseServerRSC } from "@/lib/supabase-clients";
+import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 import { getCurrentUser } from "@/lib/get-current-user"
+import { Org } from "./types";
 
 export async function getSelectedOrg() {
   const supabase = supabaseServerRSC();
@@ -23,7 +24,7 @@ export async function getSelectedOrg() {
     return { orgs: [], selected: null as null };
   }
 
-  const orgs = (orgsData ?? []).map((o: any) => ({
+  const orgs = (orgsData ?? []).map((o: Org) => ({
     id: o.id as string,
     name: o.name as string,
     base_currency: o.base_currency as string | null,

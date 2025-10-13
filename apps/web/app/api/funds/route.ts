@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseServerRoute } from "@/lib/supabase-clients";
+import { supabaseServerRoute } from "@/lib/supabase/server-route";
 import { getCurrentUser } from "@/lib/get-current-user"
 
 export async function POST(req: Request) {

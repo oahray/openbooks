@@ -13,10 +13,10 @@ import { useRouter } from "next/navigation";
 const TYPES = ["income", "expense"] as const;
 
 export function AddCategoryDialog({ orgId }: { orgId: string }) {
-  const [open, setOpen] = React.useState(false);
-  const [name, setName] = React.useState("");
-  const [type, setType] = React.useState<(typeof TYPES)[number] | "">("");
-  const [loading, setLoading] = React.useState(false);
+  const [open, setOpen] = React.useState<boolean>(false);
+  const [name, setName] = React.useState<string>("");
+  const [type, setType] = React.useState<string>("");
+  const [loading, setLoading] = React.useState<boolean>(false);
   const [error, setError] = React.useState<string | null>(null);
   const router = useRouter();
 
@@ -61,7 +61,7 @@ export function AddCategoryDialog({ orgId }: { orgId: string }) {
 
           <div className="space-y-2">
             <Label>Type</Label>
-            <Select value={type} onValueChange={(v) => setType(v as any)}>
+            <Select value={type} onValueChange={(v) => setType(v)}>
               <SelectTrigger className="w-[200px]">
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>

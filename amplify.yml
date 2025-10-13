@@ -5,11 +5,17 @@ applications:
       phases:
         preBuild:
           commands:
-            - npm i -g pnpm
+            - 'echo "node-linker=hoisted" > .npmrc'
+            - corepack enable
+            - pnpm -v
             - pnpm install --frozen-lockfile
         build:
           commands:
             - pnpm build
+        postBuild:
+          commands:
+            - pnpm dlx supabase@latest link --project-ref "$SUPABASE_PROJECT_REF" --workdir ../../
+            - pnpm dlx supabase@latest db push --workdir ../../
       artifacts:
         baseDirectory: .next
         files:
@@ -17,6 +23,8 @@ applications:
       cache:
         paths:
           - node_modules/**/*
+          - ../../node_modules/**/*
+          - .pnpm-store/**/*
     customHeaders:
       - pattern: '**/*'
         headers:

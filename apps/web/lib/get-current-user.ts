@@ -1,4 +1,4 @@
-import { supabaseServerRSC } from "@/lib/supabase-clients";
+import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 
 export async function getCurrentUser() {
   const supabase = supabaseServerRSC();

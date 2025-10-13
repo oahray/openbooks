@@ -1,13 +1,15 @@
-import { NextResponse } from "next/server";
-import { supabaseServerRoute } from "@/lib/supabase-clients";
+import { NextRequest, NextResponse } from "next/server";
+import { supabaseServerRoute } from "@/lib/supabase/server-route";
 
-export async function POST(_: Request, { params }: { params: { id: string } }) {
+export async function POST(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const { id } = await context.params;
   const supabase = supabaseServerRoute();
-  const { error } = await supabase
-    .from("funds")
-    .update({ archived_at: new Date().toISOString() })
-    .eq("id", params.id);
-  if (error)
-    return NextResponse.json({ error: error.message }, { status: 400 });
+
+  const { error } = await supabase.rpc("app_fund_archive", { p_id: id });
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ ok: true });
 }

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseServerRoute } from "@/lib/supabase-clients";
+import { supabaseServerRoute } from "@/lib/supabase/server-route";
 
 export async function POST(req: Request) {
   const { name, base_currency } = await req.json().catch(() => ({}));
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
 
   // Switch to the newly created org
   const res =  NextResponse.json({ id: org_id });
-  res.cookies.set("org_id", org_id, { path: "/" });
+  res.cookies.set("org_id", org_id, { path: "/app" });
 
   return res
 }

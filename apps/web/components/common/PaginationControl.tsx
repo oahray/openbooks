@@ -12,7 +12,7 @@ import {
 
 type Props = {
   page: number;                 // current page (1-based)
-  baseHref: string;             // e.g. "/dashboard/activity"
+  baseHref: string;             // e.g. "/app/activity"
   totalPages?: number;          // use this if you have a count
   hasMore?: boolean;            // alternative if using fetch-(pageSize+1)
   showPages?: boolean;          // render 1 … N with ellipses when totalPages known
@@ -48,7 +48,7 @@ export function PaginationControls({
           <PaginationPrevious
             href={!prevDisabled ? hrefFor(page - 1) : undefined}
             aria-disabled={prevDisabled}
-            size="large"
+            // size="large"
             className={prevDisabled ? "pointer-events-none opacity-50" : ""}
           />
         </PaginationItem>
@@ -61,7 +61,7 @@ export function PaginationControls({
                 href={it.active ? undefined : hrefFor(it.value)}
                 isActive={it.active}
                 aria-current={it.active ? "page" : undefined}
-                size="large"
+                // size="large"
                 // className={it.active ? "" : ""}
               >
                 {it.value}
@@ -77,7 +77,7 @@ export function PaginationControls({
           <PaginationNext
             href={!nextDisabled ? hrefFor(page + 1) : undefined}
             aria-disabled={nextDisabled}
-            size="large"
+            // size="large"
             className={nextDisabled ? "pointer-events-none opacity-50" : ""}
           />
         </PaginationItem>
@@ -154,7 +154,7 @@ function buildPages(
   // end pages
   for (const p of endPages) itemList.push({ kind: "page", value: p, active: p === page });
 
-  // de-dupe just in case
+  // de-duplicate just in case
   return dedupePages(itemList);
 }
 
@@ -162,7 +162,6 @@ function dedupePages(items: PageToken[]): PageToken[] {
   const seen = new Set<string>();
   const out: PageToken[] = [];
   for (const it of items) {
-    const key = it.kind === "ellipsis" ? `…-${out.length}` : `p-${it.value}`;
     if (it.kind === "page" && seen.has(`p-${it.value}`)) continue;
     if (it.kind === "page") seen.add(`p-${it.value}`);
     out.push(it);

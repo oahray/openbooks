@@ -1,0 +1,100 @@
+import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
+import { getSelectedOrg } from "@/lib/get-selected-org";
+import { AddFundDialog } from "@/components/funds/AddFundDialog";
+import { Breadcrumbs } from "@/components/common/Breadcrumbs";
+import { ConfirmArchive } from "@/components/common/ConfirmArchive";
+import { ArchiveToggle } from "@/components/common/ArchiveToggle";
+import { RestoreButton } from "@/components/common/RestoreButton";
+import { EditFundDialog } from "@/components/funds/EditFundDialog";
+
+export default async function FundsPage({
+  searchParams,
+}: {
+  searchParams: { [k: string]: string | string[] | undefined };
+}) {
+  const { selected } = await getSelectedOrg();
+  if (!selected)
+    return (
+      <main className="py-10">
+        <p className="text-sm text-muted-foreground">
+          Select or create an organization first.
+        </p>
+      </main>
+    );
+
+  const supabase = supabaseServerRSC();
+  const showArchived = searchParams.archived === "1";
+
+  const query = () =>
+    supabase
+      .from("funds")
+      .select("id, name, created_at, archived_at")
+      .eq("org_id", selected.id)
+      .order("created_at", { ascending: false });
+
+  const { data, error } = await (showArchived
+    ? query().not("archived_at", "is", "NULL")
+    : query().is("archived_at", "NULL"));
+
+  if (error) console.error(error);
+  const funds = (data ?? []) as {
+    id: string;
+    name: string;
+    created_at: string;
+    archived_at: string | null;
+  }[];
+
+  return (
+    <main className="space-y-6">
+      <Breadcrumbs
+        items={[
+          { href: "/app", label: selected.name },
+          { href: "/app/settings", label: "Settings" },
+          { label: "Funds" },
+        ]}
+      />
+
+      <header className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-semibold">Funds</h2>
+          <p className="text-sm text-muted-foreground">
+            Scoped to {selected.name}
+          </p>
+        </div>
+        <div className="flex items-center gap-4">
+          <ArchiveToggle />
+          {!showArchived && <AddFundDialog orgId={selected.id} />}
+        </div>
+      </header>
+
+      {funds.length === 0 ? (
+        <div className="rounded-xl border p-6 text-sm text-muted-foreground">
+          {showArchived
+            ? "No archived funds."
+            : "No funds yet. Create your first fund."}
+        </div>
+      ) : (
+        <ul className="divide-y rounded-xl border">
+          {funds.map((f) => (
+            <li key={f.id} className="flex items-center justify-between p-4">
+              <div>
+                <div className="font-medium">{f.name}</div>
+                <div className="text-xs text-muted-foreground">
+                  {new Date(f.created_at).toLocaleString()}
+                </div>
+              </div>
+              {showArchived ? (
+                <RestoreButton resource="funds" id={f.id} />
+              ) : (
+                <div className="flex items-center gap-2">
+                  <EditFundDialog id={f.id} name={f.name} />
+                  <ConfirmArchive resource="funds" id={f.id} />
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}

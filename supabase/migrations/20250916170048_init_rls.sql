@@ -1,6 +1,5 @@
 -- OpenBooks — Initial Supabase Migration (P0)
--- Safe to run on a fresh Supabase project.
--- Includes: schema, RLS policies, helper functions, triggers, and public view.
+-- Includes: tables and indexes.
 
 -- Extensions
 create extension if not exists pgcrypto;
@@ -80,28 +79,19 @@ create table if not exists transactions (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   created_by uuid not null references auth.users(id),
-  submitted_by uuid,
+  review_requested_at timestamptz,
+  reviewed_by uuid,
   approved_at timestamptz,
   approved_by uuid references auth.users(id),
   voided_at timestamptz,
   voided_by uuid references auth.users(id)
 );
 
-create table if not exists attachments (
-  id uuid primary key default gen_random_uuid(),
-  org_id uuid not null references orgs(id) on delete cascade,
-  transaction_id uuid not null references transactions(id) on delete cascade,
-  storage_path text not null,
-  meta_json jsonb not null default '{}'::jsonb,
-  created_by uuid not null,
-  created_at timestamptz not null default now()
-);
-
 create table if not exists audit_events (
   id uuid primary key default gen_random_uuid(),
   org_id uuid not null references orgs(id) on delete cascade,
   actor_id uuid,
-  entity_table text not null,
+  entity_type text not null,
   entity_id uuid not null,
   action text not null, -- insert|update|delete|approve|return|void|archive|restore
   before_json jsonb,
@@ -134,14 +124,5 @@ create index if not exists idx_tx_org_status on transactions(org_id, status);
 create index if not exists idx_tx_fund on transactions(fund_id);
 create index if not exists idx_tx_category on transactions(category_id);
 
--- attachments
-create index if not exists idx_att_tx on attachments(transaction_id);
-
 -- audit events
 create index if not exists idx_audit_org_time on audit_events(org_id, created_at);
-
--- =========
--- 8) RLS enablement note for anon
--- =========
--- Ensure anon key only selects via RLS; privileged RPCs should be called from server code or with service role.
--- Storage bucket policies for receipts are configured in Supabase Storage (not in SQL here).

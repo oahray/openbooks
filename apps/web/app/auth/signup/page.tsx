@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { supabaseBrowser } from "@/lib/superbase-browser";
+import { supabaseBrowser } from "@/lib/supabase/browser";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -30,12 +30,13 @@ export default function SignupPage() {
     const { error } = await supabase.auth.signUp({ email, password });
     setLoading(false);
     if (error) return setMessage(error.message);
-    setMessage("Account created. You can now sign in.");
+    // setMessage("Account created. You can now sign in.");
+    window.location.assign("/app");
   };
 
   return (
-    <div className="mx-auto max-w-md py-16">
-      <h1 className="text-2xl font-semibold mb-6">Sign up</h1>
+    <div className="mx-auto max-w-md">
+      <h1 className="text-2xl font-semibold mb-6 text-center">Sign up</h1>
       <form onSubmit={handleSignUp} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="su-email">Email</Label>
@@ -50,8 +51,8 @@ export default function SignupPage() {
           <Label htmlFor="su-password2">Confirm Password</Label>
           <Input id="su-password2" type="password" required value={password2} onChange={(e) => setPassword2(e.target.value)} />
         </div>
-        <Button type="submit" disabled={loading}>{loading ? "Creating…" : "Sign up"}</Button>
-        <p className="text-sm mt-2">Already have an account? <Link href="/auth" className="underline">Sign in</Link></p>
+        <div className="text-center"><Button type="submit" disabled={loading}>{loading ? "Creating…" : "Sign up"}</Button></div>
+        <p className="text-sm mt-2 text-center">Already have an account? <Link href="/auth" className="underline">Sign in</Link></p>
       </form>
       {message && <p className="mt-4 text-sm text-red-600" role="status">{message}</p>}
     </div>
