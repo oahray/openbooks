@@ -14,8 +14,8 @@ applications:
             - pnpm build
         postBuild:
           commands:
-            - pnpm dlx supabase@latest link --project-ref "$SUPABASE_PROJECT_REF" --workdir .
-            - pnpm dlx supabase@latest db push --workdir .
+            - pnpm dlx supabase@latest link --project-ref "$SUPABASE_PROJECT_REF" --workdir ../../
+            - pnpm dlx supabase@latest db push --workdir ../../
       artifacts:
         baseDirectory: .next
         files:
