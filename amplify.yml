@@ -5,6 +5,7 @@ applications:
       phases:
         preBuild:
           commands:
+            - 'echo "node-linker=hoisted" > .npmrc'
             - corepack enable
             - pnpm -v
             - pnpm install --frozen-lockfile
