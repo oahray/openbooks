@@ -195,7 +195,16 @@ export default async function ReportsPage({
         </div>
       </div>
 
-      <ReportFilters />
+      <div className="space-y-2">
+        <ReportFilters />
+        <p className="text-xs text-muted-foreground">
+          Reporting for <span className="font-medium">{selected.name}</span>{" "}
+          • Base currency:{" "}
+          <span className="font-mono">
+            {selected.base_currency ?? "not set"}
+          </span>
+        </p>
+      </div>
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Stat

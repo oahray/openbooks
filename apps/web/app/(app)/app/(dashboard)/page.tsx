@@ -83,7 +83,7 @@ export default async function DashboardPage() {
 
       {/* Overview cards — wire these to real queries next */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <BalancesByFundCard />
+        <BalancesByFundCard org={selected} />
         <div className="rounded-xl border p-4">
           <div className="flex items-center justify-between">
             <h3 className="font-medium">Recent activity</h3>

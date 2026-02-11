@@ -26,10 +26,22 @@ export default async function ActivityPage({
   const supabase = supabaseServerRSC();
 
   const limit = 25;
-  const page = Number((await searchParams).page ?? 1) || 1;
+  const sp = await searchParams;
+  const page = Number(sp.page ?? 1) || 1;
   const offset = (page - 1) * limit;
 
-  const { q, action: actionParam, item_type: itemTypeParam, from, to} = await searchParams;
+  const { q, action: actionParam, item_type: itemTypeParam } = sp;
+  let { from, to } = sp as {
+    from?: string | string[];
+    to?: string | string[];
+  };
+
+  // Default to recent history (last 90 days) to keep this view fast for large orgs
+  if (!from && !to) {
+    const d = new Date();
+    d.setDate(d.getDate() - 90);
+    from = d.toISOString();
+  }
   const action = actionParam === "all" ? "" : actionParam;
   const itemType = itemTypeParam === "all" ? "" : itemTypeParam;
 
@@ -43,8 +55,8 @@ export default async function ActivityPage({
     .order("created_at", { ascending: false })
     .range(offset, offset + limit - 1);
 
-  if (from) query = query.gte("created_at", from);
-  if (to) query = query.lte("created_at", to);
+  if (from) query = query.gte("created_at", Array.isArray(from) ? from[0] : from);
+  if (to) query = query.lte("created_at", Array.isArray(to) ? to[0] : to);
   if (action) query = query.eq("action", action);
   if (itemType) query = query.eq("entity_type", itemType);
 
@@ -59,7 +71,12 @@ export default async function ActivityPage({
 
   return (
     <main className="mx-auto max-w-5xl py-4 space-y-6">
-      <h1 className="flex flex-col text-2xl font-semibold">Activity</h1>
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold">Activity</h1>
+        <p className="text-xs text-muted-foreground">
+          Showing recent activity{!sp.from && !sp.to ? " (last 90 days)" : ""}.
+        </p>
+      </div>
       <div className="flex items-center"><ActivityFilters/></div>
 
       {events.length === 0 ? (

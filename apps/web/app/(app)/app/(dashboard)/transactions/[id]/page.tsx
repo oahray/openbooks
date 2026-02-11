@@ -142,10 +142,10 @@ export default async function TxDetail({
               label="Transaction Amount"
               value={money.format(tx.amount_txn_cents, tx.txn_currency)}
             />
-            <Info
+            {tx.txn_currency !== selected.base_currency && <Info
               label="Base Amount"
               value={money.format(tx.amount_base_cents, selected.base_currency as string)}
-            />
+            />}
             <Info
               label="Created"
               value={new Date(tx.created_at).toLocaleString()}

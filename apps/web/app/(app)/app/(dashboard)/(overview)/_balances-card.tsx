@@ -1,29 +1,33 @@
 import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
-import { getSelectedOrg } from "@/lib/get-selected-org";
 import { money } from "@/lib/money";
+import { Org } from "@/lib/types";
 import Link from "next/link";
 
-export async function BalancesByFundCard() {
-  const { selected } = await getSelectedOrg();
-  if (!selected) return null;
+export async function BalancesByFundCard({ org }: { org: Org | null }) {
+  if (!org) return null;
   const supa = supabaseServerRSC();
+
+  // Limit to recent history to keep this card fast even for large orgs
+  const since = new Date();
+  since.setMonth(since.getMonth() - 6);
 
   const { data, error } = await supa
     .from("transactions")
     .select("amount_base_cents, fund_id, category_id, status, voided_at")
-    .eq("org_id", selected.id)
+    .eq("org_id", org.id)
     .is("voided_at", null)
-    .eq("status", "approved");
+    .eq("status", "approved")
+    .gte("created_at", since.toISOString());
 
   const { data: funds } = await supa
     .from("funds")
     .select("id, name")
-    .eq("org_id", selected.id)
+    .eq("org_id", org.id)
     .is("archived_at", null);
   const { data: cats } = await supa
     .from("categories")
     .select("id, type")
-    .eq("org_id", selected.id);
+    .eq("org_id", org.id);
 
   if (error) return null;
   const catType = new Map(
@@ -52,7 +56,12 @@ export async function BalancesByFundCard() {
   return (
     <div className="rounded-xl border p-4">
       <div className="flex items-center justify-between">
-        <h3 className="font-medium">Balances by fund</h3>
+        <div className="flex flex-col">
+          <h3 className="font-medium">Balances by fund</h3>
+          <p className="text-xs text-muted-foreground">
+            Net change by fund over the last 6 months.
+          </p>
+        </div>
 
         <Link href="/app/reports" className="text-sm underline">See full report</Link>
       </div>
@@ -68,7 +77,9 @@ export async function BalancesByFundCard() {
               className="flex items-center justify-between px-4 py-2 text-sm"
             >
               <span className="truncate">{r.name}</span>
-              <span className="tabular-nums">{money.format(r.cents, selected.base_currency as string)}</span>
+              <span className="tabular-nums">
+                {money.format(r.cents, (org.base_currency as string) ?? "USD")}
+              </span>
             </div>
           ))
         )}

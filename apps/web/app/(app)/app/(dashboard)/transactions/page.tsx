@@ -81,21 +81,23 @@ export default async function TransactionsPage({
   if (dateTo) query = query.lte("date", dateTo);
   if (q) query = query.or(`memo.ilike.%${q}%,counterparty.ilike.%${q}%`);
 
-  const [{ data: txsRaw, count, error }, attachmentCounts] = await Promise.all([
-    query,
-    (async () => {
-      const { data } = await supabase
-        .from("attachments")
-        .select("tx_id, id")
-        .is("deleted_at", null)
-        .eq("org_id", selected.id);
-      const map = new Map<string, number>();
-      (data ?? []).forEach((r) =>
-        map.set(r.tx_id, (map.get(r.tx_id) ?? 0) + 1)
-      );
-      return map;
-    })(),
-  ]);
+  const { data: txsRaw, count, error } = await query;
+
+  // For performance, only load attachment counts for transactions on this page
+  const attachmentCounts = new Map<string, number>();
+  if (txsRaw && txsRaw.length > 0) {
+    const ids = (txsRaw as { id: string }[]).map((t) => t.id);
+    const { data: attachmentsData } = await supabase
+      .from("attachments")
+      .select("tx_id, id")
+      .is("deleted_at", null)
+      .eq("org_id", selected.id)
+      .in("tx_id", ids);
+
+    (attachmentsData ?? []).forEach((r: { tx_id: string; id: string }) => {
+      attachmentCounts.set(r.tx_id, (attachmentCounts.get(r.tx_id) ?? 0) + 1);
+    });
+  }
 
   if (error) console.error(error);
 
@@ -154,6 +156,14 @@ export default async function TransactionsPage({
         </div>
       </div>
 
+      <p className="text-xs text-muted-foreground">
+        Working in <span className="font-medium">{selected.name}</span> • Base
+        currency:{" "}
+        <span className="font-mono">
+          {selected.base_currency ?? "not set"}
+        </span>
+      </p>
+
       <TransactionFilters funds={funds ?? []} categories={categories ?? []} />
 
       {txs.length === 0 ? (
@@ -203,7 +213,16 @@ export default async function TransactionsPage({
                       t.category_id
                     )}`}
                   >
-                    {money.format(t.amount_txn_cents, t.txn_currency)}
+                    <div>{money.format(t.amount_txn_cents, t.txn_currency)}</div>
+                    {t.txn_currency !== selected.base_currency && (
+                      <div className="text-xs text-muted-foreground">
+                        ≈{" "}
+                        {money.format(
+                          t.amount_base_cents,
+                          selected.base_currency as string
+                        )}
+                      </div>
+                    )}
                   </td>
                   <td className="px-3 py-2">
                     <span

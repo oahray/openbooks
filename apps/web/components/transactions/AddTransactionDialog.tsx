@@ -59,10 +59,25 @@ export function AddTransactionDialog({
     return `FX rate (${currency} to ${org.base_currency})`;
   };
 
+  const resetForm = () => {
+    setFundId(funds[0]?.id ?? "");
+    setCatId("");
+    setAmount("");
+    setCurrency(org.base_currency ?? "USD");
+    setFxRate("1");
+    setDescription("");
+    setDate(new Date().toISOString().slice(0, 10));
+  };
+
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
+
+    const rate =
+      currency === org.base_currency
+        ? 1
+        : Number.parseFloat(fxRate || "1");
 
     const body = {
       org_id: org.id,
@@ -70,7 +85,7 @@ export function AddTransactionDialog({
       category_id: catId,
       amount: Number.parseFloat(amount), // decimal
       currency,
-      fx_rate: Number.parseFloat(fxRate || "1"),
+      fx_rate: rate,
       date,
       memo: description || null,
     };
@@ -88,9 +103,7 @@ export function AddTransactionDialog({
       return;
     }
     setOpen(false);
-    // reset
-    setAmount("");
-    setDescription("");
+    resetForm();
     router.refresh();
   };
 
@@ -170,7 +183,18 @@ export function AddTransactionDialog({
 
             <div className="space-y-2">
               <Label>Transaction currency</Label>
-              <Select value={currency} onValueChange={setCurrency}>
+              <Select
+                value={currency}
+                onValueChange={(val) => {
+                  setCurrency(val);
+                  if (val === org.base_currency) {
+                    setFxRate("1");
+                  } else if (currency === org.base_currency) {
+                    // moving away from base: clear rate so user has to think about it
+                    setFxRate("");
+                  }
+                }}
+              >
                 <SelectTrigger className="">
                   <SelectValue placeholder="Select currency" />
                 </SelectTrigger>
@@ -184,13 +208,25 @@ export function AddTransactionDialog({
               </Select>
             </div>
 
+            {currency !== org.base_currency && (
+              <div className="space-y-2">
+                <Label>{fxRateLabel()}</Label>
+                <Input
+                  inputMode="decimal"
+                  value={fxRate}
+                  onChange={(e) => setFxRate(e.target.value)}
+                />
+              </div>
+            )}
+
             <div className="space-y-2">
-              <Label>{fxRateLabel()}</Label>
+              <Label>Date</Label>
               <Input
-                inputMode="decimal"
-                value={fxRate}
-                disabled={currency === org.base_currency}
-                onChange={(e) => setFxRate(e.target.value)}
+                type="date"
+                value={date}
+                max={new Date().toISOString().slice(0, 10)}
+                onChange={(e) => setDate(e.target.value)}
+                required
               />
             </div>
 
