@@ -32,9 +32,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         </div>
       </main>
 
-      <footer className="border-t border-slate-200/70">
-        <div className="sticky bottom-0 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-4 text-xs text-slate-500 flex items-center justify-between">
-          <p>© 2025 OpenBooks</p>
+      <footer className="fixed bottom-0 left-0 absolute w-full border-t border-slate-200/70">
+        <div className="mx-auto  max-w-6xl px-4 sm:px-6 lg:px-8 py-4 text-xs text-slate-500 flex items-center justify-between">
+          <p>© {new Date().getFullYear()} OpenBooks</p>
           <Link href="/" className="hover:text-slate-700">
             Back to site
           </Link>

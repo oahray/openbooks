@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import Link from "next/link";
 
 export default function SignupPage() {
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL!;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [password2, setPassword2] = useState("");
@@ -27,10 +28,12 @@ export default function SignupPage() {
     }
     setLoading(true);
     setMessage(null);
-    const { error } = await supabase.auth.signUp({ email, password });
+    const { error } = await supabase.auth.signUp({ email, password, options: {
+        emailRedirectTo: `${baseUrl}/api/auth/callback`,
+      } });
     setLoading(false);
     if (error) return setMessage(error.message);
-    // setMessage("Account created. You can now sign in.");
+    setMessage("Account created. You can now sign in.");
     window.location.assign("/app");
   };
 

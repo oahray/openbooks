@@ -7,8 +7,11 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import Link from "next/link";
 
+export const dynamic = 'force-static';
+
 export default function AuthPage() {
-  const isProduction = process.env.NEXT_PUBLIC_NODE_ENV === "production";
+  const isProduction = process.env.NEXT_PUBLIC_NODE_ENV! === "production";
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL!;
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -39,7 +42,7 @@ export default function AuthPage() {
     const { error } = await supabase.auth.signInWithOtp({
       email: mlEmail,
       options: {
-        emailRedirectTo: `${window.location.origin}/api/auth/callback`,
+        emailRedirectTo: `${baseUrl}/api/auth/callback`,
       },
     });
     setLoading(false);
@@ -65,7 +68,7 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md text-center items-center">
+    <div className="mx-auto max-w-md items-center">
       <h1 className="mx-10 text-2xl font-semibold mb-6">Sign in</h1>
       <Tabs defaultValue="password" className="w-full">
         <TabsList className="grid grid-cols-2">
@@ -95,9 +98,12 @@ export default function AuthPage() {
                 onChange={(e) => setSiPassword(e.target.value)}
               />
             </div>
-            <Button type="submit" disabled={loading}>
-              {loading ? "Signing in…" : "Sign in"}
-            </Button>
+            <div className="text-center">
+              <Button type="submit" disabled={loading}>
+                {loading ? "Signing in…" : "Sign in"}
+              </Button>
+              <SignupLink />
+            </div>
           </form>
         </TabsContent>
 
@@ -113,14 +119,15 @@ export default function AuthPage() {
                 onChange={(e) => setMlEmail(e.target.value)}
               />
             </div>
-            <Button type="submit" disabled={loading}>
-              {loading ? "Sending…" : "Send magic link"}
-            </Button>
+            <div className="text-center">
+              <Button type="submit" disabled={loading}>
+                {loading ? "Sending…" : "Send magic link"}
+              </Button>
+              <SignupLink />
+            </div>
           </form>
         </TabsContent>
       </Tabs>
-
-      <SignupLink />
 
       {message && (
         <p className="mt-4 text-sm text-red-600" role="status">

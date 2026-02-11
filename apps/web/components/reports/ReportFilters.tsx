@@ -1,6 +1,3 @@
-// =============================
-// File: apps/web/components/reports/ReportFilters.tsx
-// =============================
 "use client";
 import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -28,10 +25,12 @@ export function ReportFilters() {
   function reset() { router.replace(path); router.refresh(); }
 
   return (
-    <div className="flex flex-wrap w-full items-center gap-2">
-      <Input type="date" className="h-9" value={from} onChange={(e) => setFrom(e.target.value)} />
+    <div className="flex flex-row items-center gap-3">
+      <span className="sm:w-full">
+      <Input type="date" className="h-9 w-[150px]" value={from} onChange={(e) => setFrom(e.target.value)} />
       <span className="text-muted-foreground">to</span>
-      <Input type="date" className="h-9" value={to} onChange={(e) => setTo(e.target.value)} />
+      <Input type="date" className="h-9 w-[150px]" value={to} onChange={(e) => setTo(e.target.value)} />
+      </span>
       <Button size="sm" onClick={apply}>Apply</Button>
       <Button size="sm" variant="ghost" onClick={reset}>Reset</Button>
     </div>
