@@ -15,7 +15,7 @@ import { money } from "@/lib/money";
 import { summarizeActivity } from "@/components/activity/ActivityRow";
 import { ExpandableActivityRow } from "@/components/activity/ExpandableActivityRow";
 import { PaginationControls } from "@/components/common/PaginationControl";
-import Image from "next/image";
+import { AttachmentList } from "@/components/attachments/AttachmentList";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +43,6 @@ export default async function TxDetail({
     { data: fund },
     { data: cat },
     { data: attachments, count: attCount },
-    { data: events, count: eventsCount },
     { data: funds },
     { data: categories },
   ] = await Promise.all([
@@ -92,16 +91,6 @@ export default async function TxDetail({
       .is("deleted_at", null)
       .order("uploaded_at", { ascending: false }),
     supa
-      .from("audit_events")
-      .select(
-        "id, created_at, actor_id, action, entity_type, entity_id, before_json, after_json, actor_email:audit_events_actor_email",
-        { count: "exact" }
-      )
-      .eq("entity_type", "transactions")
-      .eq("entity_id", id)
-      .order("created_at", { ascending: false })
-      .range(offset, offset + pageSize - 1),
-    supa
       .from("funds")
       .select("id, name")
       .eq("org_id", selected.id)
@@ -119,9 +108,68 @@ export default async function TxDetail({
 
   const tx = txn as unknown as Transaction;
 
-  const amountFmt = money.format(tx.amount_txn_cents, tx.txn_currency);
+  // Get ALL attachment IDs (including deleted) for this transaction to include their audit events
+  const { data: allAttachments } = await supa
+    .from("attachments")
+    .select("id")
+    .eq("tx_id", id);
+  const attachmentIds = (allAttachments ?? []).map((att: any) => att.id);
 
-  console.log({attachments})
+  // Query audit events: transaction events OR attachment events for this transaction
+  // We need to query both separately and merge since Supabase doesn't easily support complex OR with IN
+  const [txEvents, attEvents] = await Promise.all([
+    // Transaction events
+    supa
+      .from("audit_events")
+      .select(
+        "id, created_at, actor_id, action, entity_type, entity_id, before_json, after_json, actor_email:audit_events_actor_email"
+      )
+      .eq("org_id", selected.id)
+      .eq("entity_type", "transactions")
+      .eq("entity_id", id),
+    // Attachment events (if any attachments exist)
+    attachmentIds.length > 0
+      ? supa
+          .from("audit_events")
+          .select(
+            "id, created_at, actor_id, action, entity_type, entity_id, before_json, after_json, actor_email:audit_events_actor_email"
+          )
+          .eq("org_id", selected.id)
+          .eq("entity_type", "attachments")
+          .in("entity_id", attachmentIds)
+      : Promise.resolve({ data: [] }),
+  ]);
+
+  // Merge and sort events
+  const allEvents = [
+    ...(txEvents.data ?? []),
+    ...(attEvents.data ?? []),
+  ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+  // Get total count for pagination
+  const [txCount, attCountResult] = await Promise.all([
+    supa
+      .from("audit_events")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", selected.id)
+      .eq("entity_type", "transactions")
+      .eq("entity_id", id),
+    attachmentIds.length > 0
+      ? supa
+          .from("audit_events")
+          .select("id", { count: "exact", head: true })
+          .eq("org_id", selected.id)
+          .eq("entity_type", "attachments")
+          .in("entity_id", attachmentIds)
+      : Promise.resolve({ count: 0 }),
+  ]);
+
+  const eventsCount = (txCount.count ?? 0) + (attCountResult.count ?? 0);
+
+  // Apply pagination to merged results
+  const events = allEvents.slice(offset, offset + pageSize);
+
+  const amountFmt = money.format(tx.amount_txn_cents, tx.txn_currency);
 
   return (
     <main className="mx-auto max-w-5xl py-6 space-y-6">
@@ -149,19 +197,23 @@ export default async function TxDetail({
             <AttachmentsButton orgId={selected.id} txId={tx.id as string} />
           </div>
         </div>
-        <div className="text-xs text-muted-foreground">
-          {(events ?? []).slice(0, 3).map((e) => (
-            <div key={e.id}>
-              {new Date(e.created_at).toLocaleString()} —{" "}
-              <span className="font-medium">{e.action}</span>
-              {": "}
-              <span>{summarizeActivity(e as any)}</span>
-            </div>
-          ))}
-          {(!events || events.length === 0) && (
-            <span>No activity for this transaction yet.</span>
-          )}
-        </div>
+              <div className="text-xs text-muted-foreground">
+                {(events ?? []).slice(0, 3).map((e) => {
+                  const date = new Date(e.created_at);
+                  const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")} ${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}:${String(date.getSeconds()).padStart(2, "0")}`;
+                  return (
+                    <div key={e.id}>
+                      {dateStr} —{" "}
+                      <span className="font-medium">{e.action}</span>
+                      {": "}
+                      <span>{summarizeActivity(e as any)}</span>
+                    </div>
+                  );
+                })}
+                {(!events || events.length === 0) && (
+                  <span>No activity for this transaction yet.</span>
+                )}
+              </div>
       </header>
 
       <ActionBar
@@ -212,10 +264,18 @@ export default async function TxDetail({
         </TabsContent>
 
         <TabsContent value="receipts" id="receipts">
-          <div className="rounded-xl border p-4">
-            <AttachmentsButton orgId={selected.id} txId={tx.id as string} />
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-medium">Receipts</h3>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {attCount ?? 0} {attCount === 1 ? "receipt" : "receipts"} attached to this transaction
+                </p>
+              </div>
+              <AttachmentsButton orgId={selected.id} txId={tx.id as string} />
+            </div>
+            <AttachmentList attachments={(attachments ?? []) as any} />
           </div>
-          <div>{attachments?.map((att) => (<span key={att.id}><Image alt={att.file_name} src={`/${att.path}`} width={200} height={200}/></span>))}</div>
         </TabsContent>
 
         <TabsContent value="activity">

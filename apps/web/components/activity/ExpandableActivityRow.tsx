@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ActivityEvent } from "@/lib/types";
 import { summarizeActivity } from "./ActivityRow";
+import { formatDateTime } from "@/lib/utils";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
 // Compute which keys have changed between before and after
@@ -103,7 +104,7 @@ export function ExpandableActivityRow({ e }: { e: ActivityEvent }) {
               )}
             </span>
             )}
-            <span>{new Date(e.created_at).toLocaleString()}</span>
+            <span>{formatDateTime(e.created_at)}</span>
           </div>
         </td>
         <td className="px-3 py-2 capitalize">{e.action}</td>

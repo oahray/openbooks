@@ -53,45 +53,69 @@ export function AttachmentManager({ orgId, txId }: { orgId: string; txId: string
 
   async function onFilesSelected(files: FileList | null) {
     if (!files || files.length === 0) return;
-    const file = files[0]; // single for now; can expand to multi
-    const ext = file.name.includes(".") ? `.${file.name.split(".").pop()}` : "";
-    const key = `org/${orgId}/tx/${txId}/${crypto.randomUUID()}${ext}`;
 
-    setUploading(true); setProgress(0); setError(null);
+    setUploading(true);
+    setProgress(0);
+    setError(null);
 
-    // Upload to Storage
-    const upload = await supa.storage.from("receipts").upload(key, file, {
-      contentType: file.type || "application/octet-stream",
-      upsert: false,
-    });
-    if (upload.error) {
-      setError(upload.error.message);
-      setUploading(false);
-      return;
+    const fileArray = Array.from(files);
+    let successCount = 0;
+    let errorCount = 0;
+
+    for (let i = 0; i < fileArray.length; i++) {
+      const file = fileArray[i];
+      const ext = file.name.includes(".") ? `.${file.name.split(".").pop()}` : "";
+      const key = `org/${orgId}/tx/${txId}/${crypto.randomUUID()}${ext}`;
+
+      setProgress(Math.round(((i + 1) / fileArray.length) * 100));
+
+      // Upload to Storage
+      const upload = await supa.storage.from("receipts").upload(key, file, {
+        contentType: file.type || "application/octet-stream",
+        upsert: false,
+      });
+
+      if (upload.error) {
+        errorCount++;
+        setError(`Failed to upload ${file.name}: ${upload.error.message}`);
+        continue;
+      }
+
+      // Confirm (insert DB row)
+      const res = await fetch("/api/attachments/confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tx_id: txId,
+          path: key,
+          file_name: file.name,
+          content_type: file.type || "application/octet-stream",
+          size_bytes: file.size,
+        }),
+      });
+
+      if (!res.ok) {
+        errorCount++;
+        const j = await res.json().catch(() => ({}));
+        setError(`Failed to confirm ${file.name}: ${j?.error ?? "Unknown error"}`);
+      } else {
+        successCount++;
+      }
     }
 
-    // Confirm (insert DB row)
-    const res = await fetch("/api/attachments/confirm", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        tx_id: txId,
-        path: key,
-        file_name: file.name,
-        content_type: file.type || "application/octet-stream",
-        size_bytes: file.size,
-      }),
-    });
-
-    if (!res.ok) {
-      const j = await res.json().catch(() => ({}));
-      setError(j?.error ?? "Failed to confirm upload");
-    } else {
+    if (successCount > 0) {
       await load();
+      router.refresh();
+    }
+
+    if (errorCount > 0 && successCount === 0) {
+      // Only show error if all failed
+    } else if (errorCount > 0) {
+      setError(`${successCount} uploaded, ${errorCount} failed`);
     }
 
     setUploading(false);
-    router.refresh();
+    setProgress(0);
   }
 
   async function remove(id: string) {
@@ -114,8 +138,8 @@ export function AttachmentManager({ orgId, txId }: { orgId: string; txId: string
 
   return (
     <>
-      <Button variant="ghost" size="sm" onClick={() => setOpen(true)} className="gap-2">
-        <Paperclip className="h-4 w-4" /> Receipts
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="gap-2">
+        <Paperclip className="h-4 w-4" /> Manage Receipts
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-xl">
@@ -128,13 +152,16 @@ export function AttachmentManager({ orgId, txId }: { orgId: string; txId: string
             <div className="rounded-lg border border-dashed p-4 text-sm">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <div className="font-medium">Add a file</div>
-                  <div className="text-muted-foreground">PNG, JPG, WebP or PDF up to ~10MB.</div>
+                  <div className="font-medium">Add files</div>
+                  <div className="text-muted-foreground">PNG, JPG, WebP or PDF up to ~10MB each.</div>
                 </div>
                 <label className="inline-flex cursor-pointer items-center gap-2">
-                  <Input type="file" className="" accept="image/*,application/pdf" onChange={(e) => onFilesSelected(e.target.files)} />
-                  <Button variant="secondary" size="sm">Choose file</Button>
+                  <Input type="file" className="" accept="image/*,application/pdf" onChange={(e) => onFilesSelected(e.target.files)} multiple />
+                  <Button variant="secondary" size="sm">Choose files</Button>
                 </label>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  You can select multiple files at once
+                </p>
               </div>
               {uploading && (
                 <div className="mt-3 flex items-center gap-2">

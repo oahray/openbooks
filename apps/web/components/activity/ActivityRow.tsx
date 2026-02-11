@@ -1,5 +1,5 @@
 import { ActivityEvent } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, formatDateTime } from "@/lib/utils";
 
 function capitalize(s?: string) {
   return (s?.[0]?.toUpperCase() ?? "") + (s?.slice(1) ?? "");
@@ -29,6 +29,23 @@ export function summarizeActivity(e: ActivityEvent): string {
     }
   }
 
+  // Attachments: show file name and action
+  if (e.entity_type === "attachments") {
+    const fileName = (after && after.file_name) || (before && before.file_name) || "";
+    const shortId = e.entity_id?.slice(0, 8) ?? "";
+
+    if (e.action === "insert") {
+      return fileName ? `Attachment "${fileName}" uploaded` : `Attachment ${shortId} uploaded`;
+    } else if (e.action === "update") {
+      // Check if it's a soft delete (deleted_at changed from null to a timestamp)
+      if (!before.deleted_at && after.deleted_at) {
+        return fileName ? `Attachment "${fileName}" deleted` : `Attachment ${shortId} deleted`;
+      }
+      return fileName ? `Attachment "${fileName}" updated` : `Attachment ${shortId} updated`;
+    }
+    return fileName ? `Attachment "${fileName}"` : `Attachment ${shortId}`;
+  }
+
   // Funds / categories: prefer name + action
   const entity = e.entity_type;
   const name =
@@ -55,7 +72,7 @@ export function ActivityRow({ e }: { e: ActivityEvent }) {
           )}
         </div>
         <div className="text-xs text-muted-foreground">
-          {new Date(e.created_at).toLocaleString()}
+          {formatDateTime(e.created_at)}
         </div>
       </div>
 

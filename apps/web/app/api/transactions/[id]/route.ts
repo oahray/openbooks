@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServerRoute } from "@/lib/supabase/server-route";
+import { getCurrentUser } from "@/lib/get-current-user";
 import { money } from "@/lib/money";
 
 export async function PATCH(
@@ -20,6 +21,12 @@ export async function PATCH(
   } = body;
 
   const supabase = supabaseServerRoute();
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  // Ensure session is established for auth.uid() to work in triggers
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   // Check transaction exists and is editable (not approved)
   const { data: existing, error: fetchError } = await supabase
@@ -98,7 +105,9 @@ export async function PATCH(
     .from("transactions")
     .update(updates)
     .eq("id", id);
+
   if (error)
     return NextResponse.json({ error: error.message }, { status: 400 });
+
   return NextResponse.json({ ok: true });
 }

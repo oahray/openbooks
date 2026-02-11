@@ -26,21 +26,13 @@ export async function DELETE(
 
   if (delErr) return NextResponse.json({ error: delErr.message }, { status: 400 });
 
+  // Soft delete: update deleted_at (the UPDATE trigger will automatically create an audit event)
   const { error: updErr } = await supabase
     .from("attachments")
     .update({ deleted_at: new Date().toISOString() })
     .eq("id", id);
 
   if (updErr) return NextResponse.json({ error: updErr.message }, { status: 400 });
-
-  await supabase.rpc("app_write_audit", {
-    p_org_id: row.org_id,
-    p_action: "attachment_deleted",
-    p_entity_type: "attachments",
-    p_entity_id: id,
-    p_before: null,
-    p_after: null,
-  });
 
   return NextResponse.json({ ok: true });
 }
