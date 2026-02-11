@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import {
   Pagination,
   PaginationContent,
@@ -29,12 +30,22 @@ export function PaginationControls({
   siblingCount = 1,
   boundaryCount = 1,
 }: Props) {
+  const searchParams = useSearchParams();
   const prevDisabled = page <= 1;
   const nextDisabled =
     totalPages !== undefined ? page >= Math.max(1, totalPages) : hasMore === false;
 
-  const hrefFor = (p: number | undefined) =>
-    p && p >= 1 ? `${baseHref}?page=${p}` : undefined;
+  const hrefFor = (p: number | undefined) => {
+    if (!p || p < 1) return undefined;
+    const params = new URLSearchParams(searchParams.toString());
+    if (p === 1) {
+      params.delete("page");
+    } else {
+      params.set("page", String(p));
+    }
+    const queryString = params.toString();
+    return `${baseHref}${queryString ? `?${queryString}` : ""}`;
+  };
 
   const pages = (showPages && totalPages && totalPages > 1)
     ? buildPages(page, totalPages, siblingCount, boundaryCount)
