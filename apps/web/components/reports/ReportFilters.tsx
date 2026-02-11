@@ -5,14 +5,25 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
-export function ReportFilters() {
+export function ReportFilters({
+  defaultFrom,
+  defaultTo,
+}: {
+  defaultFrom?: string;
+  defaultTo?: string;
+}) {
   const sp = useSearchParams();
   const router = useRouter();
   const path = usePathname();
-  const [from, setFrom] = React.useState(sp.get("from") ?? "");
-  const [to, setTo] = React.useState(sp.get("to") ?? "");
+  const [from, setFrom] = React.useState(
+    sp.get("from") ?? defaultFrom ?? ""
+  );
+  const [to, setTo] = React.useState(sp.get("to") ?? defaultTo ?? "");
 
-  React.useEffect(() => { setFrom(sp.get("from") ?? ""); setTo(sp.get("to") ?? ""); }, [sp]);
+  React.useEffect(() => {
+    setFrom(sp.get("from") ?? defaultFrom ?? "");
+    setTo(sp.get("to") ?? defaultTo ?? "");
+  }, [sp, defaultFrom, defaultTo]);
 
   function apply() {
     const params = new URLSearchParams(sp.toString());

@@ -42,16 +42,19 @@ export default async function ReportsPage({
   if (!selected) return null;
   const supa = supabaseServerRSC();
 
-  const bucket = (((await searchParams).bucket as string) ?? "daily") as
+  const sp = await searchParams;
+
+  const bucket = ((sp.bucket as string) ?? "daily") as
     | "daily"
     | "weekly"
     | "monthly";
   const now = new Date();
-  const from = ((await searchParams).from as string) ?? ymd(monthStart(now));
-  const to = ((await searchParams).to as string) ?? ymd(monthEnd(now));
+  const from = (sp.from as string) ?? ymd(monthStart(now));
+  const to = (sp.to as string) ?? ymd(monthEnd(now));
+  const usingDefaultRange = !sp.from && !sp.to;
 
-  const fundSort = ((await searchParams).fsort as string) ?? "net_desc";
-  const catSort = ((await searchParams).csort as string) ?? "abs_desc";
+  const fundSort = (sp.fsort as string) ?? "net_desc";
+  const catSort = (sp.csort as string) ?? "abs_desc";
 
   // Pull approved, non-voided transactions in range with fund/category
   const { data: rows, error } = await supa
@@ -196,13 +199,19 @@ export default async function ReportsPage({
       </div>
 
       <div className="space-y-2">
-        <ReportFilters />
+        <ReportFilters defaultFrom={from} defaultTo={to} />
         <p className="text-xs text-muted-foreground">
           Reporting for <span className="font-medium">{selected.name}</span>{" "}
           • Base currency:{" "}
           <span className="font-mono">
             {selected.base_currency ?? "not set"}
           </span>
+          {usingDefaultRange && (
+            <>
+              {" "}
+              • <span className="italic">Current month</span>
+            </>
+          )}
         </p>
       </div>
 
@@ -224,7 +233,6 @@ export default async function ReportsPage({
         />
       </section>
 
-      {/* Trend */}
       <section className="rounded-xl border p-4">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-medium">Net trend</h2>
@@ -259,10 +267,25 @@ export default async function ReportsPage({
             </Link>
           </div>
         </div>
-        <NetTrendChart
-          data={chartData}
-          currency={selected.base_currency ?? "USD"}
-        />
+        {chartData.length === 0 ? (
+          <div className="h-48 flex items-center justify-center text-sm text-muted-foreground">
+            No approved transactions in this date range yet.
+          </div>
+        ) : (
+          <NetTrendChart
+            data={chartData}
+            currency={selected.base_currency ?? "USD"}
+          />
+        )}
+        <p className="mt-2 text-xs text-muted-foreground">
+          Net per{" "}
+          {bucket === "daily"
+            ? "day"
+            : bucket === "weekly"
+            ? "week"
+            : "month"}{" "}
+          (approved, non-voided transactions only).
+        </p>
       </section>
 
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
