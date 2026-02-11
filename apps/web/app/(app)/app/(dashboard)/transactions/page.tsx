@@ -231,6 +231,13 @@ export default async function TransactionsPage({
                           ? "border-green-600 text-green-600"
                           : null
                       } px-2 py-0.5 text-xs capitalize`}
+                      title={
+                        t.status === "approved"
+                          ? "Approved transactions are locked and cannot be edited."
+                          : t.status === "review"
+                          ? "In review. Approvers can approve, return, or void."
+                          : "Draft. You can still edit or submit for review."
+                      }
                     >
                       {t.status}
                     </span>

@@ -58,7 +58,9 @@ export default async function CategoriesPage({
         <div>
           <h2 className="text-2xl font-semibold">Categories</h2>
           <p className="text-sm text-muted-foreground">
-            Scoped to {selected.name}
+            Categories describe what each transaction is for in{" "}
+            <span className="font-medium">{selected.name}</span> (income vs
+            expense).
           </p>
         </div>
         <div className="flex items-center gap-4">
@@ -71,7 +73,7 @@ export default async function CategoriesPage({
         <div className="rounded-xl border p-6 text-sm text-muted-foreground">
           {showArchived
             ? "No archived categories."
-            : "No categories yet. Create your first category."}
+            : "No categories yet. Categories describe what money is for (for example Tithes, Rent, Salaries). Create your first category to start classifying transactions."}
         </div>
       ) : (
         <ul className="divide-y rounded-xl border">

@@ -222,8 +222,17 @@ export default async function TxDetail({
 }
 
 function StatusBadge({ status }: { status: string }) {
+  const title =
+    status === "approved"
+      ? "Approved • no further edits are allowed."
+      : status === "review"
+      ? "In review • approvers can approve, return, or void."
+      : "Draft • you can still edit details or submit for review.";
   return (
-    <span className="inline-flex items-center rounded-full border px-2 py-0.5 text-xs capitalize">
+    <span
+      className="inline-flex items-center rounded-full border px-2 py-0.5 text-xs capitalize"
+      title={title}
+    >
       {status}
     </span>
   );
@@ -240,25 +249,30 @@ function Info({ label, value }: { label: string; value: React.ReactNode }) {
 
 function ActionBar({ tx }: { tx: Transaction }) {
   return (
-    <div className="sticky top-0 z-10 -mx-2 flex flex-wrap items-center gap-2 bg-background/80 p-2 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      {tx.status === "draft" && (
-        <>
-          <SubmitTxButton id={tx.id as string} />
-          <VoidTxButton id={tx.id as string} />
-        </>
-      )}
-      {tx.status === "review" && (
-        <>
-          <ApproveTxButton id={tx.id as string} />
-          <ReturnTxButton id={tx.id as string} />
-          <VoidTxButton id={tx.id as string} />
-        </>
-      )}
-      {tx.status === "approved" && (
-        <div className="text-sm text-muted-foreground">
-          Approved • no edits allowed
-        </div>
-      )}
+    <div className="sticky top-0 z-10 -mx-2 flex flex-wrap items-center justify-between gap-2 bg-background/80 p-2 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="flex flex-wrap items-center gap-2">
+        {tx.status === "draft" && (
+          <>
+            <SubmitTxButton id={tx.id as string} />
+            <VoidTxButton id={tx.id as string} />
+          </>
+        )}
+        {tx.status === "review" && (
+          <>
+            <ApproveTxButton id={tx.id as string} />
+            <ReturnTxButton id={tx.id as string} />
+            <VoidTxButton id={tx.id as string} />
+          </>
+        )}
+      </div>
+      <div className="text-xs text-muted-foreground">
+        {tx.status === "draft" &&
+          "Draft: you can still edit details or submit for review."}
+        {tx.status === "review" &&
+          "Review: approvers can approve, return to draft, or void this transaction."}
+        {tx.status === "approved" &&
+          "Approved: this transaction is locked and cannot be edited."}
+      </div>
     </div>
   );
 }

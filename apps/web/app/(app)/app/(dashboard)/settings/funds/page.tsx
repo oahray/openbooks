@@ -58,7 +58,9 @@ export default async function FundsPage({
         <div>
           <h2 className="text-2xl font-semibold">Funds</h2>
           <p className="text-sm text-muted-foreground">
-            Scoped to {selected.name}
+            Funds are named buckets of money in{" "}
+            <span className="font-medium">{selected.name}</span> (for example
+            “General”, “Building”, or “Benevolence”).
           </p>
         </div>
         <div className="flex items-center gap-4">
@@ -71,7 +73,7 @@ export default async function FundsPage({
         <div className="rounded-xl border p-6 text-sm text-muted-foreground">
           {showArchived
             ? "No archived funds."
-            : "No funds yet. Create your first fund."}
+            : "No funds yet. Funds are buckets of money you want to track separately (for example General, Building, or Benevolence). Create your first fund to get started."}
         </div>
       ) : (
         <ul className="divide-y rounded-xl border">
