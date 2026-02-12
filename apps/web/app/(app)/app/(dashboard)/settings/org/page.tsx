@@ -1,5 +1,6 @@
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { getSelectedOrg } from "@/lib/get-selected-org";
+import { PublicLinkSettings } from "@/components/org/PublicLinkSettings";
 
 export default async function OrgAccessSettingsPage() {
   const { selected } = await getSelectedOrg();
@@ -93,6 +94,11 @@ export default async function OrgAccessSettingsPage() {
             </li>
           </ul>
         </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm font-medium">Public transparency</h2>
+        <PublicLinkSettings orgId={selected.id as string} />
       </section>
     </main>
   );
