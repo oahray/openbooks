@@ -1,14 +1,28 @@
 import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 import { getSelectedOrg } from "@/lib/get-selected-org";
 import { ReportFilters } from "@/components/reports/ReportFilters";
-import { NetTrendChart } from "@/components/reports/NetTrendChart";
 import { FundBreakdownCard } from "@/components/reports/FundBreakdownCard";
 import { CategoryBreakdownCard } from "@/components/reports/CategoryBreakdownCard";
 import { PercentBar } from "@/components/reports/PercentBar";
 import Link from "next/link";
+import dynamicImport from "next/dynamic";
 import { money } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
+
+const NetTrendChartLazy = dynamicImport(
+  () =>
+    import("@/components/reports/NetTrendChart").then(
+      (m) => m.NetTrendChart
+    ),
+  {
+    loading: () => (
+      <div className="h-48 flex items-center justify-center text-xs text-muted-foreground">
+        Loading chart…
+      </div>
+    ),
+  }
+);
 
 function ymd(d: Date) {
   const y = d.getFullYear();
@@ -30,6 +44,7 @@ export default async function ReportsPage({
 }: {
   searchParams: Record<string, string | string[] | undefined>;
 }) {
+  const pageStart = Date.now();
   const { selected } = await getSelectedOrg();
   if (!selected) return null;
   const supa = supabaseServerRSC();
@@ -49,6 +64,7 @@ export default async function ReportsPage({
   const catSort = (sp.csort as string) ?? "abs_desc";
 
   // Pull approved, non-voided transactions in range with fund/category
+  const txQueryStart = Date.now();
   const { data: rows } = await supa
     .from("transactions")
     .select("date, amount_base_cents, category_id, fund_id, status, voided_at")
@@ -57,6 +73,12 @@ export default async function ReportsPage({
     .eq("status", "approved")
     .gte("date", from)
     .lte("date", to);
+  const txQueryDuration = Date.now() - txQueryStart;
+  if (txQueryDuration > 500) {
+    console.info(
+      `[reports] transactions query slow org=${selected.id} from=${from} to=${to} bucket=${bucket} duration_ms=${txQueryDuration} rows=${rows?.length ?? 0}`
+    );
+  }
 
   const [{ data: cats }, { data: funds }] = await Promise.all([
     supa.from("categories").select("id, type, name").eq("org_id", selected.id),
@@ -196,6 +218,13 @@ export default async function ReportsPage({
       (a, b) => Math.abs(b.signed) - Math.abs(a.signed)
     );
 
+  const pageDuration = Date.now() - pageStart;
+  if (pageDuration > 800) {
+    console.info(
+      `[reports] page render slow org=${selected.id} from=${from} to=${to} bucket=${bucket} duration_ms=${pageDuration}`
+    );
+  }
+
   return (
     <main className="space-y-4 md:space-y-6">
       <div className="flex flex-row gap-3 md:flex-row md:items-center md:justify-between">
@@ -284,7 +313,7 @@ export default async function ReportsPage({
             No approved transactions in this date range yet.
           </div>
         ) : (
-          <NetTrendChart
+          <NetTrendChartLazy
             data={chartData}
             currency={selected.base_currency ?? "USD"}
           />
