@@ -1,0 +1,294 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { NetTrendChart } from "@/components/reports/NetTrendChart";
+import { money } from "@/lib/money";
+
+export const dynamic = "force-dynamic";
+
+type PublicSummaryRow = {
+  day: string;
+  txn_type: string;
+  category: string;
+  amount_base_cents: number;
+};
+
+export default async function PublicSummaryPage({
+  params,
+}: {
+  params: Promise<{ token: string }>;
+}) {
+  const { token } = await params;
+
+  // Basic token sanity check (UUID format). If it doesn't look like a token, 404.
+  if (!/^[0-9a-fA-F-]{36}$/.test(token)) {
+    notFound();
+  }
+
+  // Look up the org for this public link and make sure it's enabled.
+  const { data: link, error: linkError } = await supabaseAdmin
+    .from("public_links")
+    .select("enabled, org:orgs(name, base_currency)")
+    .eq("token", token)
+    .maybeSingle();
+
+  if (linkError) {
+    // For public pages, avoid leaking details; just 404 if something goes wrong.
+    notFound();
+  }
+
+  if (!link || !link.enabled) {
+    return (
+      <main className="min-h-screen bg-white text-slate-900 flex items-center justify-center px-4">
+        <div className="max-w-md text-center space-y-3">
+          <h1 className="text-xl font-semibold">This public link is not active</h1>
+          <p className="text-sm text-slate-600">
+            The organization has disabled this public summary or it is no longer
+            available.
+          </p>
+          <p className="text-xs text-slate-500">
+            If you believe this is a mistake, please contact the organization
+            owner directly.
+          </p>
+          <div className="pt-2">
+            <Link
+              href="/"
+              className="text-sm font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-4"
+            >
+              Back to OpenBooks
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const orgName = (link as any).org?.name as string | undefined;
+  const baseCurrency = (link as any).org?.base_currency as string | null | undefined;
+
+  const { data: rows, error } = await supabaseAdmin.rpc(
+    "rpc_public_summaries_by_token",
+    { p_token: token }
+  );
+
+  if (error) {
+    notFound();
+  }
+
+  const summaries = (rows ?? []) as PublicSummaryRow[];
+
+  let totalIncome = 0;
+  let totalExpense = 0;
+
+  const byCategory = new Map<
+    string,
+    { income: number; expense: number }
+  >();
+
+  const byDay = new Map<string, number>();
+
+  for (const row of summaries) {
+    const categoryKey = row.category || "Uncategorized";
+    const amt = row.amount_base_cents ?? 0;
+
+    if (!byCategory.has(categoryKey)) {
+      byCategory.set(categoryKey, { income: 0, expense: 0 });
+    }
+    const entry = byCategory.get(categoryKey)!;
+
+    if (row.txn_type === "expense") {
+      entry.expense += amt;
+      totalExpense += amt;
+    } else {
+      entry.income += amt;
+      totalIncome += amt;
+    }
+
+    const sign = row.txn_type === "expense" ? -1 : 1;
+    const prev = byDay.get(row.day) ?? 0;
+    byDay.set(row.day, prev + sign * amt);
+  }
+
+  const net = totalIncome - totalExpense;
+
+  // Build cumulative net over time so the chart matches the "net over time"
+  // label and shows how the balance evolves, not just daily deltas.
+  const chartData = (() => {
+    const entries = Array.from(byDay.entries()).sort(([a], [b]) =>
+      a.localeCompare(b)
+    );
+    let runningNet = 0;
+    return entries.map(([date, netCents]) => {
+      runningNet += netCents;
+      return {
+        date,
+        net: runningNet / 100,
+      };
+    });
+  })();
+
+  const categoryRows = Array.from(byCategory.entries())
+    .map(([category, v]) => ({
+      category,
+      income: v.income,
+      expense: v.expense,
+      net: v.income - v.expense,
+    }))
+    .sort((a, b) => Math.abs(b.net) - Math.abs(a.net))
+    .slice(0, 10);
+
+  const currency = baseCurrency ?? "USD";
+
+  return (
+    <main className="min-h-screen bg-white text-slate-900">
+      <header className="border-b border-slate-200 bg-white/70 backdrop-blur supports-[backdrop-filter]:bg-white/60">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
+          <div>
+            <p className="text-xs uppercase tracking-wide text-emerald-700/80">
+              OpenBooks public summary
+            </p>
+            <h1 className="text-lg font-semibold">
+              {orgName ?? "Organization"}
+            </h1>
+            <p className="text-xs text-slate-500">
+              Base currency:{" "}
+              <span className="font-mono">{currency}</span>
+            </p>
+          </div>
+          <div className="hidden sm:block text-right">
+            <p className="text-xs text-slate-500">
+              Powered by{" "}
+              <Link
+                href="/"
+                className="font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-4"
+              >
+                OpenBooks
+              </Link>
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-5xl px-4 py-6 space-y-6">
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <Stat
+            label="Total income"
+            value={money.format(totalIncome, currency)}
+          />
+          <Stat
+            label="Total expenses"
+            value={money.format(totalExpense, currency)}
+          />
+          <Stat
+            label="Net"
+            value={money.format(net, currency)}
+            tone={net >= 0 ? "positive" : "negative"}
+          />
+        </section>
+
+        <section className="rounded-xl border border-slate-200 bg-slate-50/40 p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-medium text-slate-900">
+              Net over time
+            </h2>
+            <p className="text-xs text-slate-500">
+              Approved, non-voided transactions only.
+            </p>
+          </div>
+          {chartData.length === 0 ? (
+            <div className="h-40 flex items-center justify-center text-sm text-slate-500">
+              No approved transactions yet for this public link.
+            </div>
+          ) : (
+            <NetTrendChart data={chartData} currency={currency} />
+          )}
+        </section>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-medium text-slate-900">
+              Top categories by net amount
+            </h2>
+            <p className="text-xs text-slate-500">
+              Positive values mean more income than expenses; negative means
+              net outflow.
+            </p>
+          </div>
+          {categoryRows.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              No categorized activity yet.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {categoryRows.map((row) => (
+                <div
+                  key={row.category}
+                  className="flex items-center justify-between rounded-lg border border-slate-100 px-3 py-2 text-sm"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-slate-900">
+                      {row.category}
+                    </p>
+                  </div>
+                  <div className="text-right text-xs tabular-nums">
+                    <div
+                      className={
+                        row.net >= 0
+                          ? "text-emerald-700"
+                          : "text-rose-700"
+                      }
+                    >
+                      {money.format(row.net, currency)}
+                    </div>
+                    <div className="text-slate-500">
+                      <span className="mr-1">
+                        {money.format(row.income, currency)}
+                      </span>
+                      ·
+                      <span className="ml-1">
+                        {money.format(row.expense, currency)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <footer className="pt-4 border-t border-slate-200 mt-4">
+          <p className="text-xs text-slate-500">
+            This page shows only aggregated, redacted data.
+          </p>
+        </footer>
+      </div>
+    </main>
+  );
+}
+
+function Stat({
+  label,
+  value,
+  tone = "neutral",
+}: {
+  label: string;
+  value: string;
+  tone?: "neutral" | "positive" | "negative";
+}) {
+  const toneClasses =
+    tone === "positive"
+      ? "text-emerald-700"
+      : tone === "negative"
+      ? "text-rose-700"
+      : "text-slate-900";
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="text-xs text-slate-500">{label}</div>
+      <div className={`mt-1 text-xl font-semibold tabular-nums ${toneClasses}`}>
+        {value}
+      </div>
+    </div>
+  );
+}
+
