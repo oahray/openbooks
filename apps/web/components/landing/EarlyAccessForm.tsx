@@ -40,7 +40,7 @@ export function EarlyAccessForm() {
       <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 px-6 py-5 text-center">
         <p className="text-emerald-800 font-medium">{message}</p>
         <p className="mt-1 text-sm text-emerald-700/90">
-          No spam. We'll only email you when OpenBooks is ready for you.
+          No spam. We&apos;ll only email you when OpenBooks is ready for you.
         </p>
       </div>
     );

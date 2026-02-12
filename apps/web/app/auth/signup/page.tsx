@@ -1,4 +1,5 @@
 "use client";
+
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/browser";
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 
-export default function SignupPage() {
+function SignupContent() {
   const searchParams = useSearchParams();
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL!;
   const nextUrl = searchParams.get("next") ?? "/app";
@@ -82,5 +83,13 @@ export default function SignupPage() {
       </form>
       {message && <p className="mt-4 text-sm text-red-600" role="status">{message}</p>}
     </div>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <React.Suspense fallback={<div className="mx-auto max-w-md text-center text-muted-foreground">Loading…</div>}>
+      <SignupContent />
+    </React.Suspense>
   );
 }

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { OrgSwitcher, OrgOption } from "@/components/org/OrgSwitcher";
 import { SignOutButton } from "@/components/ui/AuthButton";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -79,6 +80,10 @@ export function MobileHeaderMenu({
           <div className="space-y-1 pt-4 border-t">
             <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Account
+            </div>
+            <div className="flex items-center justify-between px-3 py-2">
+              <span className="text-sm text-muted-foreground">Theme</span>
+              <ThemeToggle />
             </div>
             <Link
               href="/app/invites"
