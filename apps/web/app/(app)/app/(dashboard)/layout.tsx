@@ -9,6 +9,7 @@ import { SessionProvider } from "@/components/providers/SessionProvider";
 import { TopNav } from "@/components/layout/TopNav";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { MobileHeaderMenu } from "@/components/layout/MobileHeaderMenu";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { OBLogo } from "@/components/common/Logo";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -48,6 +49,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               </div>
             )}
             <div className="hidden md:flex items-center gap-3">
+              <ThemeToggle />
               <Link
                 href="/app/invites"
                 className="text-sm text-muted-foreground hover:text-foreground"

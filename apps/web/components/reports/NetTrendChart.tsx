@@ -1,5 +1,6 @@
 // apps/web/components/reports/NetTrendChart.tsx
 "use client";
+
 import {
   ResponsiveContainer,
   BarChart,
@@ -9,6 +10,18 @@ import {
   CartesianGrid,
   Tooltip,
 } from "recharts";
+
+const gridStroke = "var(--border)";
+const tickFill = "var(--muted-foreground)";
+const tooltipStyles = {
+  contentStyle: {
+    backgroundColor: "var(--popover)",
+    border: "1px solid var(--border)",
+    borderRadius: "var(--radius)",
+  },
+  labelStyle: { color: "var(--popover-foreground)" },
+  itemStyle: { color: "var(--popover-foreground)" },
+};
 
 export function NetTrendChart({
   data,
@@ -25,9 +38,6 @@ export function NetTrendChart({
     }
   };
 
-  // Width heuristic:
-  // - On small datasets, let the chart just fill the container (no forced scroll).
-  // - When there are many buckets, make each bar wide enough and allow horizontal scroll.
   const baseWidthPerBar = 48;
   const naturalWidth = data.length * baseWidthPerBar;
   const needsScroll = naturalWidth > 600;
@@ -46,17 +56,34 @@ export function NetTrendChart({
             data={data}
             margin={{ top: 8, right: 16, bottom: 8, left: 56 }}
           >
-            <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="date" fontSize={12} tickMargin={8} />
+            <CartesianGrid
+              strokeDasharray="3 3"
+              vertical={false}
+              stroke={gridStroke}
+            />
+            <XAxis
+              dataKey="date"
+              fontSize={12}
+              tickMargin={8}
+              stroke={gridStroke}
+              tick={{ fill: tickFill }}
+            />
             <YAxis
               fontSize={12}
               tickFormatter={(v) => fmt(Number(v))}
               width={88}
+              stroke={gridStroke}
+              tick={{ fill: tickFill }}
             />
-            <Tooltip formatter={(value) => fmt(Number(value))} />
+            <Tooltip
+              formatter={(value) => fmt(Number(value))}
+              contentStyle={tooltipStyles.contentStyle}
+              labelStyle={tooltipStyles.labelStyle}
+              itemStyle={tooltipStyles.itemStyle}
+            />
             <Bar
               dataKey="net"
-              fill="hsl(var(--primary))"
+              fill="var(--primary)"
               radius={[3, 3, 0, 0]}
             />
           </BarChart>

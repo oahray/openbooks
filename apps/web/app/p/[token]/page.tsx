@@ -185,17 +185,17 @@ export default async function PublicSummaryPage({
           />
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-slate-50/40 p-4 space-y-3">
+        <section className="rounded-xl border bg-card p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-medium text-slate-900">
+            <h2 className="text-sm font-medium text-foreground">
               Net over time
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               Approved, non-voided transactions only.
             </p>
           </div>
           {chartData.length === 0 ? (
-            <div className="h-40 flex items-center justify-center text-sm text-slate-500">
+            <div className="h-40 flex items-center justify-center text-sm text-muted-foreground">
               No approved transactions yet for this public link.
             </div>
           ) : (
@@ -203,18 +203,18 @@ export default async function PublicSummaryPage({
           )}
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+        <section className="rounded-xl border bg-card p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-medium text-slate-900">
+            <h2 className="text-sm font-medium text-foreground">
               Top categories by net amount
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               Positive values mean more income than expenses; negative means
               net outflow.
             </p>
           </div>
           {categoryRows.length === 0 ? (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               No categorized activity yet.
             </p>
           ) : (
@@ -222,10 +222,10 @@ export default async function PublicSummaryPage({
               {categoryRows.map((row) => (
                 <div
                   key={row.category}
-                  className="flex items-center justify-between rounded-lg border border-slate-100 px-3 py-2 text-sm"
+                  className="flex items-center justify-between rounded-lg border bg-background px-3 py-2 text-sm"
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-slate-900">
+                    <p className="truncate font-medium text-foreground">
                       {row.category}
                     </p>
                   </div>
@@ -233,13 +233,13 @@ export default async function PublicSummaryPage({
                     <div
                       className={
                         row.net >= 0
-                          ? "text-emerald-700"
-                          : "text-rose-700"
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-rose-600 dark:text-rose-400"
                       }
                     >
                       {money.format(row.net, currency)}
                     </div>
-                    <div className="text-slate-500">
+                    <div className="text-muted-foreground">
                       <span className="mr-1">
                         {money.format(row.income, currency)}
                       </span>
@@ -255,8 +255,8 @@ export default async function PublicSummaryPage({
           )}
         </section>
 
-        <footer className="pt-4 border-t border-slate-200 mt-4">
-          <p className="text-xs text-slate-500">
+        <footer className="pt-4 border-t mt-4">
+          <p className="text-xs text-muted-foreground">
             This page shows only aggregated, redacted data.
           </p>
         </footer>
@@ -276,14 +276,14 @@ function Stat({
 }) {
   const toneClasses =
     tone === "positive"
-      ? "text-emerald-700"
+      ? "text-emerald-600 dark:text-emerald-400"
       : tone === "negative"
-      ? "text-rose-700"
-      : "text-slate-900";
+      ? "text-rose-600 dark:text-rose-400"
+      : "text-foreground";
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
-      <div className="text-xs text-slate-500">{label}</div>
+    <div className="rounded-xl border bg-card p-4">
+      <div className="text-xs text-muted-foreground">{label}</div>
       <div className={`mt-1 text-xl font-semibold tabular-nums ${toneClasses}`}>
         {value}
       </div>

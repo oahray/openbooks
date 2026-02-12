@@ -262,7 +262,7 @@ export function MembersList({ orgId }: { orgId: string }) {
 
       {canManage && (
         <section className="space-y-2">
-          <h2 className="text-sm font-medium">Pending invites</h2>
+          <h2 className="text-sm font-medium">Pending member invites</h2>
           {invites.length === 0 ? (
             <p className="text-xs text-muted-foreground">
               No pending invites.

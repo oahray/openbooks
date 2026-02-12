@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { OBLogo } from "@/components/common/Logo";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import Link from "next/link";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
@@ -8,8 +9,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <OBLogo href="/" />
-          <nav className="hidden sm:flex items-center gap-4 text-sm">
-            <Link href="/" className="text-muted-foreground hover:text-foreground">
+          <nav className="flex items-center gap-3 text-sm">
+            <ThemeToggle />
+            <Link href="/" className="hidden text-muted-foreground hover:text-foreground sm:inline">
               Home
             </Link>
           </nav>
