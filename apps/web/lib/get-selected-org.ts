@@ -7,12 +7,8 @@ export async function getSelectedOrg() {
   const supabase = supabaseServerRSC();
 
   // 1) load all orgs the user belongs to
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  const user = await getCurrentUser()
-
-  if (!session || !user) return { orgs: [], selected: null as null };
+  const user = await getCurrentUser();
+  if (!user) return { orgs: [], selected: null as null };
 
   const { data: orgsData, error } = await supabase
     .from("orgs")

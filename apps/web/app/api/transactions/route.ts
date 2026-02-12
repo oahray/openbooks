@@ -29,9 +29,8 @@ export async function POST(req: Request) {
   const amount_base_cents = money.toCents(amount * rate);
 
   const supabase = supabaseServerRoute();
-  const { data: { session } } = await supabase.auth.getSession();
   const user = await getCurrentUser()
-  if (!session?.user || !user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { error } = await supabase.from("transactions").insert({
     org_id,

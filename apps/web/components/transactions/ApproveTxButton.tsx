@@ -1,18 +1,31 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export function ApproveTxButton({ id }: { id: string }) {
   const r = useRouter();
+  const [loading, setLoading] = useState(false);
+
   return (
     <button
-      className="text-sm underline"
+      className="text-sm underline disabled:cursor-not-allowed disabled:opacity-60"
+      disabled={loading}
       onClick={async (e) => {
         e.preventDefault();
+        if (loading) return;
+        if (
+          !confirm(
+            "Approve this transaction? After approval it can no longer be edited."
+          )
+        )
+          return;
+        setLoading(true);
         await fetch(`/api/transactions/${id}/approve`, { method: "POST" });
+        setLoading(false);
         r.refresh();
       }}
     >
-      Approve
+      {loading ? "Approving…" : "Approve"}
     </button>
   );
 }

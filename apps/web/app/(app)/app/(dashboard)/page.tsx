@@ -2,8 +2,9 @@ import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 import { getSelectedOrg } from "@/lib/get-selected-org";
 import { CreateOrgDialog } from "@/components/org/CreateOrgDialog";
 import { SettingsLink } from "@/components/common/SettingsLink";
+import { MobileFAB } from "@/components/layout/MobileFAB";
 import Link from "next/link";
-import { ActivityEvent } from "@/lib/types";
+import { ActivityEvent, Fund, Category } from "@/lib/types";
 import { BalancesByFundCard } from "./(overview)/_balances-card";
 import { redirect } from "next/navigation";
 
@@ -55,17 +56,31 @@ export default async function DashboardPage() {
     );
   }
 
-  const { data: events } = await supabase
-    .from("audit_events")
-    .select(
-      "id, created_at, action, entity_type, entity_id, before_json, after_json, actor_email:audit_events_actor_email"
-    )
-    .eq("org_id", selected?.id)
-    .order("created_at", { ascending: false })
-    .limit(3);
+  const [{ data: events }, { data: funds }, { data: categories }] = await Promise.all([
+    supabase
+      .from("audit_events")
+      .select(
+        "id, created_at, action, entity_type, entity_id, before_json, after_json, actor_email:audit_events_actor_email"
+      )
+      .eq("org_id", selected?.id)
+      .order("created_at", { ascending: false })
+      .limit(3),
+    supabase
+      .from("funds")
+      .select("id, name")
+      .eq("org_id", selected?.id)
+      .is("archived_at", null)
+      .order("name"),
+    supabase
+      .from("categories")
+      .select("id, name, type")
+      .eq("org_id", selected?.id)
+      .is("archived_at", null)
+      .order("name"),
+  ]);
 
   return (
-    <main className="mx-auto max-w-5xl py-10 space-y-6">
+    <main className="space-y-4 md:space-y-6">
       <header className="flex items-center justify-between gap-4">
         <div className="flex flex-col">
           <h1 className="text-2xl font-semibold">
@@ -83,7 +98,7 @@ export default async function DashboardPage() {
 
       {/* Overview cards — wire these to real queries next */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <BalancesByFundCard />
+        <BalancesByFundCard org={selected} />
         <div className="rounded-xl border p-4">
           <div className="flex items-center justify-between">
             <h3 className="font-medium">Recent activity</h3>
@@ -118,6 +133,12 @@ export default async function DashboardPage() {
           </ul>
         </div>
       </section>
+
+      <MobileFAB
+        org={selected}
+        funds={(funds ?? []) as Fund[]}
+        categories={(categories ?? []) as Category[]}
+      />
     </main>
   );
 }

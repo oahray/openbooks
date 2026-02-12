@@ -1,6 +1,14 @@
 // apps/web/components/reports/NetTrendChart.tsx
 "use client";
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+} from "recharts";
 
 export function NetTrendChart({
   data,
@@ -17,17 +25,43 @@ export function NetTrendChart({
     }
   };
 
+  // Width heuristic:
+  // - On small datasets, let the chart just fill the container (no forced scroll).
+  // - When there are many buckets, make each bar wide enough and allow horizontal scroll.
+  const baseWidthPerBar = 48;
+  const naturalWidth = data.length * baseWidthPerBar;
+  const needsScroll = naturalWidth > 600;
+  const chartWidth = needsScroll ? naturalWidth : undefined;
+
   return (
-    <div className="h-64 w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="date" fontSize={12} tickMargin={8} />
-          <YAxis fontSize={12} tickFormatter={(v) => fmt(Number(v)).replace(/[^0-9.,-]+/g, "")} />
-          <Tooltip formatter={(value) => fmt(Number(value))} />
-          <Line type="monotone" dataKey="net" dot={false} />
-        </LineChart>
-      </ResponsiveContainer>
+    <div className="h-70 w-full overflow-x-auto">
+      <div
+        style={{
+          minWidth: needsScroll ? chartWidth : "100%",
+          height: "100%",
+        }}
+      >
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={data}
+            margin={{ top: 8, right: 16, bottom: 8, left: 56 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="date" fontSize={12} tickMargin={8} />
+            <YAxis
+              fontSize={12}
+              tickFormatter={(v) => fmt(Number(v))}
+              width={88}
+            />
+            <Tooltip formatter={(value) => fmt(Number(value))} />
+            <Bar
+              dataKey="net"
+              fill="hsl(var(--primary))"
+              radius={[3, 3, 0, 0]}
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }

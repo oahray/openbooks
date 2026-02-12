@@ -9,9 +9,8 @@ export async function POST(req: Request) {
   }
 
   const supabase = supabaseServerRoute();
-  const { data: { session } } = await supabase.auth.getSession();
   const user = await getCurrentUser()
-  if (!session || !user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { error } = await supabase
     .from("funds")
