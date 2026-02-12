@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Menu, Settings } from "lucide-react";
+import { Menu, Settings, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -26,9 +26,7 @@ export function MobileHeaderMenu({
   const [open, setOpen] = React.useState(false);
   const pathname = usePathname();
 
-  const menuItems = [
-    { href: "/app/settings", label: "Settings", icon: Settings },
-  ];
+  const navItems = [{ href: "/app/settings", label: "Settings", icon: Settings }];
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -56,7 +54,7 @@ export function MobileHeaderMenu({
             <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Navigation
             </div>
-            {menuItems.map((item) => {
+            {navItems.map((item) => {
               const Icon = item.icon;
               const active = pathname.startsWith(item.href);
               return (
@@ -78,7 +76,23 @@ export function MobileHeaderMenu({
             })}
           </div>
 
-          <div className="pt-4 border-t">
+          <div className="space-y-1 pt-4 border-t">
+            <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Account
+            </div>
+            <Link
+              href="/app/invites"
+              onClick={() => setOpen(false)}
+              className={cn(
+                "flex items-center gap-3 px-3 py-2 rounded-lg transition-colors",
+                pathname.startsWith("/app/invites")
+                  ? "bg-muted text-foreground"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+              )}
+            >
+              <Mail className="h-4 w-4" />
+              <span className="text-sm">Invites</span>
+            </Link>
             <SignOutButton />
           </div>
         </div>

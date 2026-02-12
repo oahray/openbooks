@@ -26,6 +26,11 @@ export function OrgSwitcher({
   const router = useRouter();
   const [value, setValue] = React.useState(currentId ?? "");
 
+  // Sync from server when currentId becomes available (e.g. after cookie is set)
+  React.useEffect(() => {
+    if (currentId != null) setValue(currentId);
+  }, [currentId]);
+
   const onChange = async (val: string) => {
     setValue(val);
     await fetch("/api/select-org", {
@@ -36,10 +41,17 @@ export function OrgSwitcher({
     router.refresh();
   };
 
+  const effectiveValue = (value || currentId) ?? "";
+  const currentOrg = orgs.find((o) => o.id === effectiveValue);
+
   return (
-    <Select defaultValue={value} value={value} onValueChange={onChange}>
+    <Select value={effectiveValue || undefined} onValueChange={onChange}>
       <SelectTrigger className=" sm:w-[150px] text-xs sm:text-sm">
-        <SelectValue placeholder="Select organization" />
+        {currentOrg ? (
+          <span className="truncate">{currentOrg.name}</span>
+        ) : (
+          <SelectValue placeholder="Select organization" />
+        )}
       </SelectTrigger>
       <SelectContent className="max-h-[15rem] overflow-y-auto">
         {orgs.map((o) => (

@@ -40,6 +40,11 @@ export function summarizeActivity(e: ActivityEvent): string {
     }
   }
 
+  // Members: joining the org
+  if (e.entity_type === "members" && e.action === "insert") {
+    return "joined the org";
+  }
+
   // Attachments: show file name and action
   if (e.entity_type === "attachments") {
     const fileName = (after && after.file_name) || (before && before.file_name) || "";
@@ -73,13 +78,21 @@ export function summarizeActivity(e: ActivityEvent): string {
 
 export function ActivityRow({ e }: { e: ActivityEvent }) {
   const summary = summarizeActivity(e);
+  const isMemberJoined =
+    e.entity_type === "members" && e.action === "insert";
   return (
     <li className="flex items-start justify-between gap-4 p-4">
       <div className="space-y-1">
         <div className="text-sm">
-          <span className="font-medium">{capitalize(e.action) || "Event"}</span>
-          {summary && (
-            <span className="text-muted-foreground"> — {summary}</span>
+          {isMemberJoined ? (
+            <span className="font-medium">Joined the org</span>
+          ) : (
+            <>
+              <span className="font-medium">{capitalize(e.action) || "Event"}</span>
+              {summary && (
+                <span className="text-muted-foreground"> — {summary}</span>
+              )}
+            </>
           )}
         </div>
         <div className="text-xs text-muted-foreground">

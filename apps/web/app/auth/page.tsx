@@ -1,5 +1,6 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -7,9 +8,11 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import Link from "next/link";
 
-export const dynamic = 'force-static';
+export const dynamic = "force-static";
 
 export default function AuthPage() {
+  const searchParams = useSearchParams();
+  const nextUrl = searchParams.get("next") ?? "/app";
   const isProduction = process.env.NEXT_PUBLIC_NODE_ENV! === "production";
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL!;
   const [message, setMessage] = useState<string | null>(null);
@@ -17,6 +20,13 @@ export default function AuthPage() {
 
   const [siEmail, setSiEmail] = useState("");
   const [siPassword, setSiPassword] = useState("");
+
+  useEffect(() => {
+    const next = searchParams.get("next");
+    if (next && next.startsWith("/")) {
+      document.cookie = `redirect_after_auth=${encodeURIComponent(next)}; path=/; max-age=300`;
+    }
+  }, [searchParams]);
 
   const [mlEmail, setMlEmail] = useState("");
 
@@ -32,7 +42,7 @@ export default function AuthPage() {
     });
     setLoading(false);
     if (error) return setMessage(error.message);
-    window.location.assign("/app");
+    window.location.assign(nextUrl);
   };
 
   const handleMagicLink = async (e: React.FormEvent) => {

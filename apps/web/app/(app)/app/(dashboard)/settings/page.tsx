@@ -11,6 +11,11 @@ export default function SettingsIndex() {
           </Link>
         </li>
         <li>
+          <Link className="underline" href="/app/settings/members">
+            Members
+          </Link>
+        </li>
+        <li>
           <Link className="underline" href="/app/settings/funds">
             Manage Funds
           </Link>

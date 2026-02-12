@@ -1,5 +1,6 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -7,12 +8,26 @@ import { Label } from "@/components/ui/label";
 import Link from "next/link";
 
 export default function SignupPage() {
+  const searchParams = useSearchParams();
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL!;
+  const nextUrl = searchParams.get("next") ?? "/app";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [password2, setPassword2] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const stored = typeof window !== "undefined" ? sessionStorage.getItem("invite_email") : null;
+      if (stored) {
+        setEmail(stored);
+        sessionStorage.removeItem("invite_email");
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   const supabase = supabaseBrowser();
 
@@ -33,8 +48,8 @@ export default function SignupPage() {
       } });
     setLoading(false);
     if (error) return setMessage(error.message);
-    setMessage("Account created. You can now sign in.");
-    window.location.assign("/app");
+    setMessage("Account created. Redirecting…");
+    window.location.assign(nextUrl);
   };
 
   return (
@@ -55,7 +70,15 @@ export default function SignupPage() {
           <Input id="su-password2" type="password" required value={password2} onChange={(e) => setPassword2(e.target.value)} />
         </div>
         <div className="text-center"><Button type="submit" disabled={loading}>{loading ? "Creating…" : "Sign up"}</Button></div>
-        <p className="text-sm mt-2 text-center">Already have an account? <Link href="/auth" className="underline">Sign in</Link></p>
+        <p className="text-sm mt-2 text-center">
+          Already have an account?{" "}
+          <Link
+            href={nextUrl && nextUrl !== "/app" ? `/auth?next=${encodeURIComponent(nextUrl)}` : "/auth"}
+            className="underline"
+          >
+            Sign in
+          </Link>
+        </p>
       </form>
       {message && <p className="mt-4 text-sm text-red-600" role="status">{message}</p>}
     </div>

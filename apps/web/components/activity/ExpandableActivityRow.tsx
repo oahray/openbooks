@@ -91,6 +91,8 @@ function renderJsonWithHighlights(
 export function ExpandableActivityRow({ e }: { e: ActivityEvent }) {
   const [expanded, setExpanded] = React.useState(false);
   const summary = summarizeActivity(e);
+  const isMemberJoined =
+    e.entity_type === "members" && e.action === "insert";
   const fullJson = e.after_json ?? e.before_json ?? null;
   const hasBeforeAfter = !!(e.before_json && e.after_json);
   const changedKeys = hasBeforeAfter
@@ -117,10 +119,12 @@ export function ExpandableActivityRow({ e }: { e: ActivityEvent }) {
             <span>{formatDateTime(e.created_at)}</span>
           </div>
         </td>
-        <td className="px-3 py-2 capitalize">{e.action}</td>
+        <td className="px-3 py-2">
+          {isMemberJoined ? "Joined the org" : e.action}
+        </td>
         <td className="px-3 py-2">
           <div className="text-sm">
-            {summary || "No summary available"}
+            {isMemberJoined ? "—" : (summary || "No summary available")}
           </div>
         </td>
         <td className="px-3 py-2">
