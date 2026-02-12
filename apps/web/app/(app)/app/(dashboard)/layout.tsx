@@ -1,15 +1,13 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import Link from "next/link";
 import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 import { OrgSwitcher } from "@/components/org/OrgSwitcher";
-import { SignOutButton } from "@/components/ui/AuthButton";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { SessionProvider } from "@/components/providers/SessionProvider";
 import { TopNav } from "@/components/layout/TopNav";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { MobileHeaderMenu } from "@/components/layout/MobileHeaderMenu";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { AccountMenu } from "@/components/layout/AccountMenu";
 import { OBLogo } from "@/components/common/Logo";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -39,7 +37,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             {!!orgs.length && (
               <MobileHeaderMenu orgs={orgs} currentOrgId={selectedOrgId} />
             )}
-            {/* Desktop: Org switcher and sign out */}
+            {/* Desktop: Org switcher and account menu */}
             {!!orgs.length && (
               <div className="hidden md:flex items-center gap-2">
                 <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
@@ -48,15 +46,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 <OrgSwitcher orgs={orgs} currentId={selectedOrgId} />
               </div>
             )}
-            <div className="hidden md:flex items-center gap-3">
-              <ThemeToggle />
-              <Link
-                href="/app/invites"
-                className="text-sm text-muted-foreground hover:text-foreground"
-              >
-                Invites
-              </Link>
-              <SignOutButton />
+            <div className="hidden md:block">
+              <AccountMenu />
             </div>
           </div>
         </div>
