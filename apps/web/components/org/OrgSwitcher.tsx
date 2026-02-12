@@ -38,7 +38,7 @@ export function OrgSwitcher({
 
   return (
     <Select defaultValue={value} value={value} onValueChange={onChange}>
-      <SelectTrigger className="w-[150px]">
+      <SelectTrigger className=" sm:w-[150px] text-xs sm:text-sm">
         <SelectValue placeholder="Select organization" />
       </SelectTrigger>
       <SelectContent className="max-h-[15rem] overflow-y-auto">
@@ -47,6 +47,7 @@ export function OrgSwitcher({
             {o.name}
           </SelectItem>
         ))}
+        <br />
         <CreateOrgDialog triggerType="outline" />
       </SelectContent>
     </Select>

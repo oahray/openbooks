@@ -2,6 +2,8 @@ import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 import { getSelectedOrg } from "@/lib/get-selected-org";
 import { AddTransactionDialog } from "@/components/transactions/AddTransactionDialog";
 import { TransactionFilters } from "@/components/transactions/TransactionFilters";
+import { TransactionCard } from "@/components/transactions/TransactionCard";
+import { MobileFAB } from "@/components/layout/MobileFAB";
 import type { Category, Transaction, CategoryType } from "@/lib/types";
 import { PaginationControls } from "@/components/common/PaginationControl";
 import { money } from "@/lib/money";
@@ -144,7 +146,7 @@ export default async function TransactionsPage({
   if (dateTo) qp.set("to", dateTo as string);
 
   return (
-    <main className="mx-auto max-w-6xl py-8 space-y-6">
+    <main className="space-y-4 md:space-y-6">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <h1 className="text-2xl font-semibold">Transactions</h1>
         <div className="flex items-center gap-2">
@@ -171,96 +173,113 @@ export default async function TransactionsPage({
           No transactions match your filters.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-muted-foreground">
-              <tr>
-                <th className="px-3 py-2 text-left">Date</th>
-                <th className="px-3 py-2 text-left">Fund</th>
-                <th className="px-3 py-2 text-left">Category</th>
-                {/* <th className="px-3 py-2 text-left">Counterparty</th> */}
-                <th className="px-3 py-2 text-left">Memo</th>
-                <th className="px-3 py-2 text-right">Amount</th>
-                <th className="px-3 py-2 text-left">Status</th>
-                <th className="px-3 py-2 text-right">Receipts</th>
-              </tr>
-            </thead>
-            <tbody>
-              {txs.map((t) => (
-                <tr key={t.id} className="border-t">
-                  <td className="px-3 py-2">
-                    <Link
-                      href={`/app/transactions/${t.id}`}
-                      className="underline"
-                    >
-                      {new Date(t.date).toLocaleDateString()}
-                    </Link>
-                  </td>
-                  <td className="px-3 py-2">
-                    {fundsMap.get(t.fund_id) ?? "—"}
-                  </td>
-                  <td className="px-3 py-2">
-                    {categoryLabel(t.category_id) ?? "—"}
-                  </td>
-                  <td
-                    className="px-3 py-2 max-w-[280px] truncate"
-                    title={t.memo ?? ""}
-                  >
-                    {t.memo ?? "—"}
-                  </td>
-                  <td
-                    className={`px-3 py-2 text-right tabular-nums ${categoryTypeColorClass(
-                      t.category_id
-                    )}`}
-                  >
-                    <div>{money.format(t.amount_txn_cents, t.txn_currency)}</div>
-                    {t.txn_currency !== selected.base_currency && (
-                      <div className="text-xs text-muted-foreground">
-                        ≈{" "}
-                        {money.format(
-                          t.amount_base_cents,
-                          selected.base_currency as string
-                        )}
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-3 py-2">
-                    <span
-                      className={`inline-flex items-center rounded-full border ${
-                        t.status === "approved"
-                          ? "border-green-600 text-green-600"
-                          : null
-                      } px-2 py-0.5 text-xs capitalize`}
-                      title={
-                        t.status === "approved"
-                          ? "Approved transactions are locked and cannot be edited."
-                          : t.status === "review"
-                          ? "In review. Approvers can approve, return, or void."
-                          : "Draft. You can still edit or submit for review."
-                      }
-                    >
-                      {t.status}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2 text-right">
-                    {!!attachmentCounts.get(t.id as string) && (
-                      <Link
-                        href={`/app/transactions/${t.id}#receipts`}
-                        className="inline-flex items-center gap-1 underline"
-                      >
-                        <Paperclip className="h-4 w-4" />
-                        <span>
-                          {" "}
-                          view {attachmentCounts.get(t.id as string) ?? 0}
-                        </span>
-                      </Link>
-                    )}
-                  </td>
+        <>
+          {/* Mobile: Card view */}
+          <div className="md:hidden space-y-3">
+            {txs.map((t) => (
+              <TransactionCard
+                key={t.id}
+                tx={t}
+                fundName={fundsMap.get(t.fund_id) ?? "—"}
+                categoryLabel={categoryLabel(t.category_id)}
+                categoryTypeColorClass={categoryTypeColorClass(t.category_id)}
+                baseCurrency={selected.base_currency}
+                receiptCount={attachmentCounts.get(t.id as string) ?? 0}
+              />
+            ))}
+          </div>
+
+          {/* Desktop: Table view */}
+          <div className="hidden md:block overflow-x-auto rounded-xl border">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50 text-muted-foreground">
+                <tr>
+                  <th className="px-3 py-2 text-left">Date</th>
+                  <th className="px-3 py-2 text-left">Fund</th>
+                  <th className="px-3 py-2 text-left">Category</th>
+                  <th className="px-3 py-2 text-left">Memo</th>
+                  <th className="px-3 py-2 text-right">Amount</th>
+                  <th className="px-3 py-2 text-left">Status</th>
+                  <th className="px-3 py-2 text-right">Receipts</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {txs.map((t) => (
+                  <tr key={t.id} className="border-t">
+                    <td className="px-3 py-2">
+                      <Link
+                        href={`/app/transactions/${t.id}`}
+                        className="underline"
+                      >
+                        {new Date(t.date).toLocaleDateString()}
+                      </Link>
+                    </td>
+                    <td className="px-3 py-2">
+                      {fundsMap.get(t.fund_id) ?? "—"}
+                    </td>
+                    <td className="px-3 py-2">
+                      {categoryLabel(t.category_id) ?? "—"}
+                    </td>
+                    <td
+                      className="px-3 py-2 max-w-[280px] truncate"
+                      title={t.memo ?? ""}
+                    >
+                      {t.memo ?? "—"}
+                    </td>
+                    <td
+                      className={`px-3 py-2 text-right tabular-nums ${categoryTypeColorClass(
+                        t.category_id
+                      )}`}
+                    >
+                      <div>{money.format(t.amount_txn_cents, t.txn_currency)}</div>
+                      {t.txn_currency !== selected.base_currency && (
+                        <div className="text-xs text-muted-foreground">
+                          ≈{" "}
+                          {money.format(
+                            t.amount_base_cents,
+                            selected.base_currency as string
+                          )}
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-3 py-2">
+                      <span
+                        className={`inline-flex items-center rounded-full border ${
+                          t.status === "approved"
+                            ? "border-green-600 text-green-600"
+                            : null
+                        } px-2 py-0.5 text-xs capitalize`}
+                        title={
+                          t.status === "approved"
+                            ? "Approved transactions are locked and cannot be edited."
+                            : t.status === "review"
+                            ? "In review. Approvers can approve, return, or void."
+                            : "Draft. You can still edit or submit for review."
+                        }
+                      >
+                        {t.status}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 text-right">
+                      {!!attachmentCounts.get(t.id as string) && (
+                        <Link
+                          href={`/app/transactions/${t.id}?tab=receipts`}
+                          className="inline-flex items-center gap-1 underline"
+                        >
+                          <Paperclip className="h-4 w-4" />
+                          <span>
+                            {" "}
+                            view {attachmentCounts.get(t.id as string) ?? 0}
+                          </span>
+                        </Link>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {!!count && count > pageSize && (
@@ -273,6 +292,12 @@ export default async function TransactionsPage({
           boundaryCount={1}
         />
       )}
+
+      <MobileFAB
+        org={selected}
+        funds={funds ?? []}
+        categories={categories ?? []}
+      />
     </main>
   );
 }

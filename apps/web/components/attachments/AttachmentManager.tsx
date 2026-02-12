@@ -33,9 +33,9 @@ export function AttachmentManager({ orgId, txId }: { orgId: string; txId: string
   const [error, setError] = React.useState<string | null>(null);
 
   const supa = supabaseBrowser();
-  const router = useRouter()
+  const router = useRouter();
 
-  async function load() {
+  const load = React.useCallback(async () => {
     setLoading(true);
     setError(null);
     const { data, error } = await supa
@@ -47,9 +47,11 @@ export function AttachmentManager({ orgId, txId }: { orgId: string; txId: string
     if (error) setError(error.message);
     setItems((data ?? []) as AttachmentRow[]);
     setLoading(false);
-  }
+  }, [supa, txId]);
 
-  React.useEffect(() => { if (open) load(); }, [open]);
+  React.useEffect(() => {
+    if (open) load();
+  }, [open, load]);
 
   async function onFilesSelected(files: FileList | null) {
     if (!files || files.length === 0) return;

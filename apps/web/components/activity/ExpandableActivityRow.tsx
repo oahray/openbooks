@@ -7,14 +7,27 @@ import { formatDateTime } from "@/lib/utils";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
 // Compute which keys have changed between before and after
-function computeDiff(before: any, after: any): Set<string> {
+function computeDiff(before: unknown, after: unknown): Set<string> {
   const changed = new Set<string>();
-  if (!before || !after) return changed;
+  if (
+    !before ||
+    !after ||
+    typeof before !== "object" ||
+    typeof after !== "object"
+  ) {
+    return changed;
+  }
 
-  const allKeys = new Set([...Object.keys(before), ...Object.keys(after)]);
+  const beforeObj = before as Record<string, unknown>;
+  const afterObj = after as Record<string, unknown>;
+
+  const allKeys = new Set([
+    ...Object.keys(beforeObj),
+    ...Object.keys(afterObj),
+  ]);
   for (const key of allKeys) {
-    const beforeVal = before[key];
-    const afterVal = after[key];
+    const beforeVal = beforeObj[key];
+    const afterVal = afterObj[key];
     if (JSON.stringify(beforeVal) !== JSON.stringify(afterVal)) {
       changed.add(key);
     }
@@ -24,7 +37,7 @@ function computeDiff(before: any, after: any): Set<string> {
 
 // Render JSON with highlighted changed fields
 function renderJsonWithHighlights(
-  obj: any,
+  obj: unknown,
   changedKeys: Set<string>,
   highlightColor: "red" | "green"
 ): React.ReactNode {
@@ -40,16 +53,13 @@ function renderJsonWithHighlights(
       : "bg-green-100 dark:bg-green-900/30";
 
   return lines.map((line, idx) => {
-    // Check if this line contains a changed key
     const isChanged = Array.from(changedKeys).some((key) => {
-      // Match the key in JSON format: "key": value
       const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const keyPattern = new RegExp(`"${escapedKey}"\\s*:`);
       return keyPattern.test(line);
     });
 
     if (isChanged) {
-      // Split the line into key and value parts for more precise highlighting
       const keyValueMatch = line.match(/^(\s*"[^"]+"\s*:\s*)(.*)$/);
       if (keyValueMatch) {
         const [, keyPart, valuePart] = keyValueMatch;

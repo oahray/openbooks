@@ -49,7 +49,7 @@ export function CreateOrgDialog({triggerType}: {triggerType?: DialogTriggerVaria
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+      <DialogTrigger asChild className="text-center">
         <Button variant={triggerType as DialogTriggerVariant}>Create new organization</Button>
       </DialogTrigger>
       <DialogContent>

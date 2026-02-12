@@ -54,18 +54,20 @@ export default async function CategoriesPage({
         ]}
       />
 
-      <header className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-semibold">Categories</h2>
-          <p className="text-sm text-muted-foreground">
-            Categories describe what each transaction is for in{" "}
-            <span className="font-medium">{selected.name}</span> (income vs
-            expense).
-          </p>
-        </div>
-        <div className="flex items-center gap-4">
-          <ArchiveToggle />
-          {!showArchived && <AddCategoryDialog orgId={selected.id} />}
+      <header className="space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex-1">
+            <h2 className="text-2xl font-semibold">Categories</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Categories describe what each transaction is for in{" "}
+              <span className="font-medium">{selected.name}</span> (income vs
+              expense).
+            </p>
+          </div>
+          <div className="flex items-center justify-between">
+            <ArchiveToggle />
+            {!showArchived && <AddCategoryDialog orgId={selected.id} />}
+          </div>
         </div>
       </header>
 

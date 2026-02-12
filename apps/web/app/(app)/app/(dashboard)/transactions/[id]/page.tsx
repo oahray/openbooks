@@ -2,7 +2,7 @@ import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 import { getSelectedOrg } from "@/lib/get-selected-org";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import type { Transaction, Category } from "@/lib/types";
+import type { Transaction, Category, ActivityEvent } from "@/lib/types";
 import { TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { TransactionTabs } from "@/components/transactions/TransactionTabs";
 import { AttachmentsButton } from "@/components/transactions/AttachmentsButton";
@@ -15,7 +15,7 @@ import { money } from "@/lib/money";
 import { summarizeActivity } from "@/components/activity/ActivityRow";
 import { ExpandableActivityRow } from "@/components/activity/ExpandableActivityRow";
 import { PaginationControls } from "@/components/common/PaginationControl";
-import { AttachmentList } from "@/components/attachments/AttachmentList";
+import { AttachmentList, type AttachmentRow } from "@/components/attachments/AttachmentList";
 
 export const dynamic = "force-dynamic";
 
@@ -113,7 +113,9 @@ export default async function TxDetail({
     .from("attachments")
     .select("id")
     .eq("tx_id", id);
-  const attachmentIds = (allAttachments ?? []).map((att: any) => att.id);
+  const attachmentIds = (allAttachments ?? []).map(
+    (att: { id: string }) => att.id
+  );
 
   // Query audit events: transaction events OR attachment events for this transaction
   // We need to query both separately and merge since Supabase doesn't easily support complex OR with IN
@@ -144,7 +146,12 @@ export default async function TxDetail({
   const allEvents = [
     ...(txEvents.data ?? []),
     ...(attEvents.data ?? []),
-  ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  ] as ActivityEvent[];
+
+  allEvents.sort(
+    (a, b) =>
+      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
 
   // Get total count for pagination
   const [txCount, attCountResult] = await Promise.all([
@@ -206,7 +213,7 @@ export default async function TxDetail({
                       {dateStr} —{" "}
                       <span className="font-medium">{e.action}</span>
                       {": "}
-                      <span>{summarizeActivity(e as any)}</span>
+                  <span>{summarizeActivity(e)}</span>
                     </div>
                   );
                 })}
@@ -274,7 +281,9 @@ export default async function TxDetail({
               </div>
               <AttachmentsButton orgId={selected.id} txId={tx.id as string} />
             </div>
-            <AttachmentList attachments={(attachments ?? []) as any} />
+            <AttachmentList
+              attachments={(attachments ?? []) as AttachmentRow[]}
+            />
           </div>
         </TabsContent>
 
@@ -292,7 +301,7 @@ export default async function TxDetail({
                 </thead>
                 <tbody>
                   {(events ?? []).map((e) => (
-                    <ExpandableActivityRow key={e.id} e={e as any} />
+                    <ExpandableActivityRow key={e.id} e={e} />
                   ))}
                   {(!events || events.length === 0) && (
                     <tr>

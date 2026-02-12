@@ -54,18 +54,20 @@ export default async function FundsPage({
         ]}
       />
 
-      <header className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-semibold">Funds</h2>
-          <p className="text-sm text-muted-foreground">
-            Funds are named buckets of money in{" "}
-            <span className="font-medium">{selected.name}</span> (for example
-            “General”, “Building”, or “Benevolence”).
-          </p>
-        </div>
-        <div className="flex items-center gap-4">
-          <ArchiveToggle />
-          {!showArchived && <AddFundDialog orgId={selected.id} />}
+      <header className="space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex-1">
+            <h2 className="text-2xl font-semibold">Funds</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Funds are named buckets of money in{" "}
+              <span className="font-medium">{selected.name}</span> (for example
+              {'"General", "Building", or "Benevolence"'}).
+            </p>
+          </div>
+          <div className="flex items-center justify-between">
+            <ArchiveToggle />
+            {!showArchived && <AddFundDialog orgId={selected.id} />}
+          </div>
         </div>
       </header>
 

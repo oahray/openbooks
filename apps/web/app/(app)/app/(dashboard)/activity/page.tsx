@@ -12,6 +12,10 @@ export default async function ActivityPage({
 }: {
   searchParams: { [k: string]: string | string[] | undefined };
 }) {
+  type ActivityDateRangeParams = {
+    from?: string | string[];
+    to?: string | string[];
+  };
   const { selected } = await getSelectedOrg();
   if (!selected) {
     return (
@@ -31,10 +35,8 @@ export default async function ActivityPage({
   const offset = (page - 1) * limit;
 
   const { q, action: actionParam, item_type: itemTypeParam } = sp;
-  let { from, to } = sp as {
-    from?: string | string[];
-    to?: string | string[];
-  };
+  let { from } = sp as ActivityDateRangeParams;
+  const { to } = sp as ActivityDateRangeParams;
 
   // Default to recent history (last 90 days) to keep this view fast for large orgs
   if (!from && !to) {

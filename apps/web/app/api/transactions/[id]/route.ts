@@ -24,10 +24,6 @@ export async function PATCH(
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  // Ensure session is established for auth.uid() to work in triggers
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
   // Check transaction exists and is editable (not approved)
   const { data: existing, error: fetchError } = await supabase
     .from("transactions")

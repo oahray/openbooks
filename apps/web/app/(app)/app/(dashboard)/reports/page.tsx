@@ -1,8 +1,11 @@
 import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 import { getSelectedOrg } from "@/lib/get-selected-org";
 import { ReportFilters } from "@/components/reports/ReportFilters";
-import Link from "next/link";
 import { NetTrendChart } from "@/components/reports/NetTrendChart";
+import { FundBreakdownCard } from "@/components/reports/FundBreakdownCard";
+import { CategoryBreakdownCard } from "@/components/reports/CategoryBreakdownCard";
+import { PercentBar } from "@/components/reports/PercentBar";
+import Link from "next/link";
 import { money } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
@@ -21,17 +24,6 @@ function monthEnd(date: Date) {
   return new Date(date.getFullYear(), date.getMonth() + 1, 0);
 }
 
-function PercentBar({ value, total }: { value: number; total: number }) {
-  const pct =
-    total > 0
-      ? Math.min(100, Math.max(0, Math.round((value / total) * 100)))
-      : 0;
-  return (
-    <span className="ml-2 inline-flex h-2 w-24 overflow-hidden rounded bg-muted align-middle">
-      <span className="h-full bg-primary" style={{ width: `${pct}%` }} />
-    </span>
-  );
-}
 
 export default async function ReportsPage({
   searchParams,
@@ -57,7 +49,7 @@ export default async function ReportsPage({
   const catSort = (sp.csort as string) ?? "abs_desc";
 
   // Pull approved, non-voided transactions in range with fund/category
-  const { data: rows, error } = await supa
+  const { data: rows } = await supa
     .from("transactions")
     .select("date, amount_base_cents, category_id, fund_id, status, voided_at")
     .eq("org_id", selected.id)
@@ -71,14 +63,20 @@ export default async function ReportsPage({
     supa.from("funds").select("id, name").eq("org_id", selected.id),
   ]);
 
+  type CategoryRow = { id: string; type: "income" | "expense"; name: string };
+  type FundRow = { id: string; name: string };
+
   const catById = new Map(
-    (cats ?? []).map((c: any) => [
-      c.id,
-      { type: c.type as "income" | "expense", name: c.name as string },
+    (cats ?? []).map((c) => [
+      (c as CategoryRow).id,
+      {
+        type: (c as CategoryRow).type,
+        name: (c as CategoryRow).name,
+      },
     ])
   );
   const fundName = new Map(
-    (funds ?? []).map((f: any) => [f.id, f.name as string])
+    (funds ?? []).map((f) => [(f as FundRow).id, (f as FundRow).name])
   );
 
   let income = 0,
@@ -89,19 +87,27 @@ export default async function ReportsPage({
     { name: string; type: "income" | "expense"; amount: number }
   > = {};
 
-  (rows ?? []).forEach((t: any) => {
-    const c = catById.get(t.category_id);
+  (rows ?? []).forEach((t) => {
+    const row = t as {
+      date: string;
+      amount_base_cents: number;
+      category_id: string | null;
+      fund_id: string | null;
+    };
+    const c = catById.get(row.category_id ?? "");
     const type = c?.type ?? "income";
-    const amt = t.amount_base_cents;
+    const amt = row.amount_base_cents;
 
     if (type === "expense") expense += amt;
     else income += amt;
 
-    if (!byFund[t.fund_id]) byFund[t.fund_id] = { income: 0, expense: 0 };
-    if (type === "expense") byFund[t.fund_id].expense += amt;
-    else byFund[t.fund_id].income += amt;
+    if (!byFund[row.fund_id ?? ""]) {
+      byFund[row.fund_id ?? ""] = { income: 0, expense: 0 };
+    }
+    if (type === "expense") byFund[row.fund_id ?? ""].expense += amt;
+    else byFund[row.fund_id ?? ""].income += amt;
 
-    const key = t.category_id;
+    const key = row.category_id ?? "";
     if (!byCategory[key])
       byCategory[key] = { name: c?.name ?? "—", type: type, amount: 0 };
     byCategory[key].amount += type === "expense" ? -amt : amt;
@@ -116,18 +122,24 @@ export default async function ReportsPage({
   }
 
   const byKey = new Map<string, number>(); // net in cents
-  (rows ?? []).forEach((t: any) => {
-    const meta = catById.get(t.category_id);
+  (rows ?? []).forEach((t) => {
+    const row = t as {
+      date: string;
+      amount_base_cents: number;
+      category_id: string | null;
+      fund_id: string | null;
+    };
+    const meta = catById.get(row.category_id ?? "");
     const sign = meta?.type === "expense" ? -1 : 1;
-    const d = new Date(`${t.date}T00:00:00`);
+    const d = new Date(`${row.date}T00:00:00`);
     let key: string;
 
     if (bucket === "weekly") key = ymd(startOfISOWeek(d));
     else if (bucket === "monthly")
       key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    else key = t.date as string; // daily
+    else key = row.date as string; // daily
 
-    byKey.set(key, (byKey.get(key) ?? 0) + sign * t.amount_base_cents);
+    byKey.set(key, (byKey.get(key) ?? 0) + sign * row.amount_base_cents);
   });
 
   const chartData = Array.from(byKey.entries())
@@ -185,7 +197,7 @@ export default async function ReportsPage({
     );
 
   return (
-    <main className="mx-auto max-w-6xl py-6 space-y-6">
+    <main className="space-y-4 md:space-y-6">
       <div className="flex flex-row gap-3 md:flex-row md:items-center md:justify-between">
         <h1 className="text-2xl font-semibold">Reports</h1>
         <div className="flex items-center gap-2">
@@ -302,7 +314,31 @@ export default async function ReportsPage({
             </Link>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile: Card view */}
+          <div className="md:hidden space-y-3">
+            {fundRows.length === 0 ? (
+              <div className="p-4 text-sm text-muted-foreground text-center">
+                No data in range.
+              </div>
+            ) : (
+              fundRows.map((r) => (
+                <FundBreakdownCard
+                  key={r.fundId}
+                  fundName={r.fundName}
+                  income={r.income}
+                  expense={r.expense}
+                  net={r.net}
+                  baseCurrency={selected.base_currency as string}
+                  totalIncome={totalIncome}
+                  totalExpense={totalExpense}
+                  totalAbsNet={totalAbsNet}
+                />
+              ))
+            )}
+          </div>
+
+          {/* Desktop: Table view */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-muted-foreground">
                 <tr>
@@ -419,7 +455,31 @@ export default async function ReportsPage({
               Categories CSV
             </Link>
           </div>
-          <div className="overflow-x-auto">
+          {/* Mobile: Card view */}
+          <div className="md:hidden space-y-3">
+            {catRows.length === 0 ? (
+              <div className="p-4 text-sm text-muted-foreground text-center">
+                No data in range.
+              </div>
+            ) : (
+              catRows.map((r) => (
+                <CategoryBreakdownCard
+                  key={r.categoryId}
+                  categoryName={r.categoryName}
+                  type={r.type}
+                  income={r.income}
+                  expense={r.expense}
+                  baseCurrency={selected.base_currency as string}
+                  totalIncome={totalIncome}
+                  totalExpense={totalExpense}
+                  totalAbsNet={totalAbsNet}
+                />
+              ))
+            )}
+          </div>
+
+          {/* Desktop: Table view */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-muted-foreground">
                 <tr>

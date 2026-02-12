@@ -5,9 +5,20 @@ function capitalize(s?: string) {
   return (s?.[0]?.toUpperCase() ?? "") + (s?.slice(1) ?? "");
 }
 
+type ActivityEventSnapshot = {
+  status?: string;
+  amount_txn_cents?: number;
+  txn_currency?: string;
+  file_name?: string;
+  deleted_at?: string | null;
+  name?: string;
+  label?: string;
+  title?: string;
+};
+
 export function summarizeActivity(e: ActivityEvent): string {
-  const before: any = e.before_json ?? {};
-  const after: any = e.after_json ?? {};
+  const before = (e.before_json ?? {}) as ActivityEventSnapshot;
+  const after = (e.after_json ?? {}) as ActivityEventSnapshot;
 
   // Transactions: call out status and amount changes explicitly
   if (e.entity_type === "transactions") {
@@ -46,7 +57,7 @@ export function summarizeActivity(e: ActivityEvent): string {
     return fileName ? `Attachment "${fileName}"` : `Attachment ${shortId}`;
   }
 
-  // Funds / categories: prefer name + action
+  // Funds / categories
   const entity = e.entity_type;
   const name =
     (after && (after.name || after.label || after.title)) ||
