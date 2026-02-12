@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 type Peek = { email: string; org_name: string };
 type AuthState = "loading" | "logged_out" | "logged_in" | "error";
 
-export default function AcceptInvitePage() {
+function AcceptInviteContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
   const [peek, setPeek] = React.useState<Peek | null | "invalid">(null);
@@ -195,5 +195,19 @@ export default function AcceptInvitePage() {
     <main className="min-h-screen flex items-center justify-center p-4">
       <p className="text-sm text-muted-foreground">Redirecting…</p>
     </main>
+  );
+}
+
+export default function AcceptInvitePage() {
+  return (
+    <React.Suspense
+      fallback={
+        <main className="min-h-screen flex items-center justify-center p-4">
+          <p className="text-sm text-muted-foreground">Loading…</p>
+        </main>
+      }
+    >
+      <AcceptInviteContent />
+    </React.Suspense>
   );
 }

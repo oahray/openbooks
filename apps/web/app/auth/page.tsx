@@ -1,4 +1,5 @@
 "use client";
+
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/browser";
@@ -8,9 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import Link from "next/link";
 
-export const dynamic = "force-static";
-
-export default function AuthPage() {
+function AuthContent() {
   const searchParams = useSearchParams();
   const nextUrl = searchParams.get("next") ?? "/app";
   const isProduction = process.env.NEXT_PUBLIC_NODE_ENV! === "production";
@@ -145,5 +144,13 @@ export default function AuthPage() {
         </p>
       )}
     </div>
+  );
+}
+
+export default function AuthPage() {
+  return (
+    <React.Suspense fallback={<div className="mx-auto max-w-md text-center text-muted-foreground">Loading…</div>}>
+      <AuthContent />
+    </React.Suspense>
   );
 }

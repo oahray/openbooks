@@ -64,8 +64,9 @@ export default async function PublicSummaryPage({
     );
   }
 
-  const orgName = (link as any).org?.name as string | undefined;
-  const baseCurrency = (link as any).org?.base_currency as string | null | undefined;
+  const org = link?.org as { name?: string; base_currency?: string | null } | null;
+  const orgName = org?.name;
+  const baseCurrency = org?.base_currency;
 
   const { data: rows, error } = await supabaseAdmin.rpc(
     "rpc_public_summaries_by_token",
