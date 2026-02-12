@@ -1,9 +1,10 @@
 "use client";
+
 import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { FiltersPanel } from "@/components/ui/FiltersPanel";
 
 export function ReportFilters({
   defaultFrom,
@@ -27,11 +28,11 @@ export function ReportFilters({
 
   function apply() {
     const params = new URLSearchParams(sp.toString());
-    const setOrDel = (k: string, v: string) => v ? params.set(k, v) : params.delete(k);
+    const setOrDel = (k: string, v: string) =>
+      v ? params.set(k, v) : params.delete(k);
     setOrDel("from", from);
     setOrDel("to", to);
     router.replace(`${path}?${params.toString()}`);
-    // router.refresh();
   }
 
   function reset() {
@@ -40,42 +41,41 @@ export function ReportFilters({
   }
 
   const today = new Date().toISOString().slice(0, 10);
+  const hasActiveFilters = !!sp.get("from") || !!sp.get("to");
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <div className="space-y-1">
-          <Label htmlFor="reports-from">From</Label>
-          <Input
-            id="reports-from"
-            type="date"
-            className="h-9 w-[150px]"
-            value={from}
-            max={today}
-            onChange={(e) => setFrom(e.target.value)}
-          />
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="reports-to">To</Label>
-          <Input
-            id="reports-to"
-            type="date"
-            className="h-9 w-[150px]"
-            value={to}
-            max={today}
-            onChange={(e) => setTo(e.target.value)}
-          />
-        </div>
+    <FiltersPanel label="Date range">
+      <div className="flex w-full flex-1 flex-wrap items-center gap-2 md:flex-nowrap">
+        <Input
+          id="reports-from"
+          type="date"
+          className="h-9 flex-1 min-w-0 md:w-[140px]"
+          value={from}
+          max={today}
+          onChange={(e) => setFrom(e.target.value)}
+          aria-label="From date"
+        />
+        <span className="text-xs text-muted-foreground shrink-0">to</span>
+        <Input
+          id="reports-to"
+          type="date"
+          className="h-9 flex-1 min-w-0 md:w-[140px]"
+          value={to}
+          max={today}
+          onChange={(e) => setTo(e.target.value)}
+          aria-label="To date"
+        />
       </div>
-
-      <div className="flex gap-2">
+      <div className="flex shrink-0 gap-2">
         <Button size="sm" onClick={apply}>
           Apply
         </Button>
-        <Button size="sm" variant="ghost" onClick={reset}>
-          Reset
-        </Button>
+        {hasActiveFilters && (
+          <Button size="sm" variant="outline" onClick={reset}>
+            Reset
+          </Button>
+        )}
       </div>
-    </div>
+    </FiltersPanel>
   );
 }
