@@ -38,10 +38,10 @@ export default async function ActivityPage({
   let { from } = sp as ActivityDateRangeParams;
   const { to } = sp as ActivityDateRangeParams;
 
-  // Default to recent history (last 90 days) to keep this view fast for large orgs
+  // Default to last 30 days unless filter specifies range
   if (!from && !to) {
     const d = new Date();
-    d.setDate(d.getDate() - 90);
+    d.setDate(d.getDate() - 30);
     from = d.toISOString();
   }
   const action = actionParam === "all" ? "" : actionParam;
@@ -76,10 +76,10 @@ export default async function ActivityPage({
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">Activity</h1>
         <p className="text-xs text-muted-foreground">
-          Showing recent activity{!sp.from && !sp.to ? " (last 90 days)" : ""}.
+          Showing recent activity{!sp.from && !sp.to ? " (last 30 days)" : ""}.
         </p>
       </div>
-      <div className="flex items-center"><ActivityFilters/></div>
+      <ActivityFilters />
 
       {events.length === 0 ? (
         <div className="rounded-xl border p-6 text-sm text-muted-foreground">

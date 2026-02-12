@@ -242,7 +242,7 @@ export default function Page() {
       {/* Top Nav */}
       <header className="sticky top-0 z-40 w-full bg-white/70 backdrop-blur supports-[backdrop-filter]:bg-white/60">
         <Container className="flex h-16 items-center justify-between">
-          <OBLogo />
+          <OBLogo href="/" />
           <nav
             aria-label="primary"
             className="hidden sm:flex items-center gap-6 text-sm"
@@ -488,7 +488,7 @@ export default function Page() {
             No spam. We’ll only email you when OpenBooks is ready for you.
           </p>
           <hr className="mx-auto my-10 w-full border-slate-200" />
-          <p className="text-xs text-slate-500">© 2025 OpenBooks</p>
+          <p className="text-xs text-slate-500">© {new Date().getFullYear()} OpenBooks</p>
         </Container>
       </section>
     </main>

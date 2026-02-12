@@ -3,6 +3,7 @@ import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { NetTrendChart } from "@/components/reports/NetTrendChart";
 import { money } from "@/lib/money";
+import { OBLogo } from "@/components/common/Logo";
 
 export const dynamic = "force-dynamic";
 
@@ -140,32 +141,29 @@ export default async function PublicSummaryPage({
   const currency = baseCurrency ?? "USD";
 
   return (
-    <main className="min-h-screen bg-white text-slate-900">
-      <header className="border-b border-slate-200 bg-white/70 backdrop-blur supports-[backdrop-filter]:bg-white/60">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-          <div>
-            <p className="text-xs uppercase tracking-wide text-emerald-700/80">
-              OpenBooks public summary
-            </p>
-            <h1 className="text-lg font-semibold">
-              {orgName ?? "Organization"}
-            </h1>
-            <p className="text-xs text-slate-500">
-              Base currency:{" "}
-              <span className="font-mono">{currency}</span>
-            </p>
+    <main className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <OBLogo href="/" />
+            <div className="min-w-0 border-l border-border pl-3">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                Public summary
+              </p>
+              <h1 className="truncate text-base font-semibold">
+                {orgName ?? "Organization"}
+              </h1>
+              <p className="text-xs text-muted-foreground">
+                Base currency: <span className="font-mono">{currency}</span>
+              </p>
+            </div>
           </div>
-          <div className="hidden sm:block text-right">
-            <p className="text-xs text-slate-500">
-              Powered by{" "}
-              <Link
-                href="/"
-                className="font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-4"
-              >
-                OpenBooks
-              </Link>
-            </p>
-          </div>
+          <p className="hidden shrink-0 text-right text-xs text-muted-foreground sm:block">
+            Powered by{" "}
+            <Link href="/" className="font-medium text-brand hover:underline underline-offset-2">
+              OpenBooks
+            </Link>
+          </p>
         </div>
       </header>
 

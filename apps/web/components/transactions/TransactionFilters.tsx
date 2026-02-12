@@ -1,4 +1,5 @@
 "use client";
+
 import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
+import { FiltersPanel } from "@/components/ui/FiltersPanel";
 import type { Fund, Category } from "@/lib/types";
 
 export function TransactionFilters({
@@ -59,16 +61,19 @@ export function TransactionFilters({
     router.refresh();
   }
 
+  const hasActiveFilters = sp.size > 0;
+
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <FiltersPanel label="Filters">
       <Input
-        className="h-9 w-[180px]"
+        className="h-9 w-full min-w-0 md:w-[200px]"
         placeholder="Search memo…"
         value={q}
         onChange={(e) => setQ(e.target.value)}
+        aria-label="Search memo"
       />
       <Select value={status} onValueChange={setStatus}>
-        <SelectTrigger className="h-9 w-[110px]">
+        <SelectTrigger className="h-9 w-full md:w-[120px]">
           <SelectValue placeholder="Status" />
         </SelectTrigger>
         <SelectContent>
@@ -79,7 +84,7 @@ export function TransactionFilters({
         </SelectContent>
       </Select>
       <Select value={fund} onValueChange={setFund}>
-        <SelectTrigger className="h-9 w-[160px]">
+        <SelectTrigger className="h-9 w-full md:w-[140px]">
           <SelectValue placeholder="Fund" />
         </SelectTrigger>
         <SelectContent>
@@ -92,7 +97,7 @@ export function TransactionFilters({
         </SelectContent>
       </Select>
       <Select value={cat} onValueChange={setCat}>
-        <SelectTrigger className="h-9 w-[160px]">
+        <SelectTrigger className="h-9 w-full md:w-[160px]">
           <SelectValue placeholder="Category" />
         </SelectTrigger>
         <SelectContent>
@@ -104,31 +109,35 @@ export function TransactionFilters({
           ))}
         </SelectContent>
       </Select>
-      <span className="flex flex-row justify-between items-center">
+      <div className="flex w-full items-center gap-2 md:w-auto md:min-w-0">
         <Input
-          placeholder="Start date"
           type="date"
-          className="h-9 max-w-[160px] flex-column"
+          className="h-9 flex-1 min-w-0 md:w-[132px]"
+          placeholder="From"
           value={from}
           onChange={(e) => setFrom(e.target.value)}
+          aria-label="From date"
         />
-        <span className="text-muted-foreground">to</span>
+        <span className="text-xs text-muted-foreground shrink-0">to</span>
         <Input
-          placeholder="End date"
           type="date"
-          className="h-9 max-w-[160px]"
+          className="h-9 flex-1 min-w-0 md:w-[132px]"
+          placeholder="To"
           value={to}
           onChange={(e) => setTo(e.target.value)}
+          aria-label="To date"
         />
-      </span>
-        <Button size="sm" variant="secondary" onClick={apply}>
+      </div>
+      <div className="flex w-full shrink-0 gap-2 md:w-auto">
+        <Button size="sm" onClick={apply}>
           Apply
         </Button>
-        { sp.size > 0 &&
+        {hasActiveFilters && (
           <Button size="sm" variant="outline" onClick={reset}>
-            Reset filters
+            Reset
           </Button>
-        }
-    </div>
+        )}
+      </div>
+    </FiltersPanel>
   );
 }
