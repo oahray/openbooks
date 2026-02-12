@@ -8,6 +8,7 @@ import {
 } from "react-icons/ai";
 import { OBLogo } from "@/components/common/Logo";
 import { Button } from "@/components/ui/button";
+import { EarlyAccessForm } from "@/components/landing/EarlyAccessForm";
 
 export const dynamic = "force-static";
 export const revalidate = false;
@@ -25,11 +26,14 @@ function Container({
   );
 }
 
-function PrimaryButton({ children }: React.PropsWithChildren) {
+function PrimaryButton({
+  children,
+  href = "#how-it-works",
+}: React.PropsWithChildren<{ href?: string }>) {
   return (
     <Link
-      href="#how-it-works"
-      className="inline-flex w-auto shrink-0 self-start items-center gap-2 rounded-2xl px-5 py-2 text-sm font-semibold ring-1 ring-emerald-700/20 bg-emerald-700 text-white hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 transition whitespace-nowrap"
+      href={href}
+      className="inline-flex w-auto shrink-0 self-start items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold bg-emerald-700 text-white hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 transition whitespace-nowrap"
     >
       {children}
       <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
@@ -240,32 +244,32 @@ export default function Page() {
   return (
     <main className="min-h-screen bg-white text-slate-900">
       {/* Top Nav */}
-      <header className="sticky top-0 z-40 w-full bg-white/70 backdrop-blur supports-[backdrop-filter]:bg-white/60">
-        <Container className="flex h-16 items-center justify-between">
+      <header className="sticky top-0 z-40 w-full border-b border-slate-200/50 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+        <Container className="flex h-14 sm:h-16 items-center justify-between">
           <OBLogo href="/" />
-          <nav
-            aria-label="primary"
-            className="hidden sm:flex items-center gap-6 text-sm"
-          >
+          <nav aria-label="primary" className="flex items-center gap-4 text-sm sm:gap-6">
             <Link
               href="#how-it-works"
-              className="hover:text-slate-900 text-slate-600"
+              className="hidden text-slate-600 hover:text-slate-900 sm:inline"
             >
               How it works
             </Link>
             <Link
               href="#why-openbooks"
-              className="hover:text-slate-900 text-slate-600"
+              className="hidden text-slate-600 hover:text-slate-900 sm:inline"
             >
               Why OpenBooks
             </Link>
-            <Link href="#join" className="hover:text-slate-900 text-slate-600">
+            <Link
+              href="#join"
+              className="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            >
               Join
             </Link>
             <Link
               href="/auth"
               prefetch
-              className="text-emerald-800 hover:text-emerald-900 font-medium"
+              className="rounded-lg px-3 py-2 font-medium text-emerald-800 hover:bg-emerald-50 hover:text-emerald-900"
             >
               Log in
             </Link>
@@ -276,37 +280,32 @@ export default function Page() {
       {/* Hero */}
       <section className="relative overflow-visible">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(80%_50%_at_50%_-10%,#10b9810f,transparent)]" />
-        <Container className="py-20 sm:py-28">
-          <div className="grid gap-8 md:grid-cols-2 md:items-center">
+        <Container className="py-16 sm:py-24 md:py-28">
+          <div className="grid gap-10 md:grid-cols-2 md:items-center">
             <div className="order-2 md:order-1">
-              <div className="max-w-3xl">
-                <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight">
-                  Finances made open, for the communities that care.
-                </h1>
-                <p className="mt-4 max-w-2xl text-lg text-slate-600">
-                  OpenBooks helps groups, estates, and cooperatives stay
-                  transparent — together. Track funds, share updates, and build
-                  trust with everyone who contributes.
-                </p>
-                <div className="mt-8 flex items-center gap-3 flex-wrap">
-                  <PrimaryButton>See how it works</PrimaryButton>
-                  <Link href="#join">
-                    <Button variant={"outline"} className="rounded-2xl">
-                      Join early access
-                    </Button>
-                  </Link>
-                </div>
-                <p className="mt-8 text-sm text-slate-500">
-                  Already on early access?{" "}
-                  <Link
-                    href="/auth"
-                    prefetch
-                    className="font-medium text-emerald-800 hover:text-emerald-900 underline-offset-4 hover:underline"
-                  >
-                    Log in.
-                  </Link>
-                </p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700/80">
+                Early access
+              </p>
+              <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl md:text-5xl">
+                Finances made open, for the communities that care.
+              </h1>
+              <p className="mt-4 max-w-xl text-lg text-slate-600">
+                OpenBooks helps groups, estates, and cooperatives stay transparent — together. Track funds, share updates, and build trust with everyone who contributes.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <PrimaryButton href="#join">Join early access</PrimaryButton>
+                <Link href="#how-it-works">
+                  <Button variant="outline" className="rounded-xl">
+                    See how it works
+                  </Button>
+                </Link>
               </div>
+              <p className="mt-6 text-sm text-slate-500">
+                Already have access?{" "}
+                <Link href="/auth" prefetch className="font-medium text-emerald-800 hover:text-emerald-900 underline-offset-4 hover:underline">
+                  Log in
+                </Link>
+              </p>
             </div>
             <div className="order-1 md:order-2 hidden md:block">
               <HeroArt />
@@ -320,8 +319,12 @@ export default function Page() {
         id="how-it-works"
         className="relative border-t border-slate-200/70 bg-gradient-to-b from-emerald-50/40 to-transparent"
       >
-        <Container className="py-16 sm:py-24">
-          <SectionHeading title="See how it works" />
+        <Container className="py-14 sm:py-20">
+          <SectionHeading
+            kicker="How it works"
+            title="Collect, track, share"
+            subtitle="Three simple steps to transparent community finances."
+          />
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {/* Collect */}
             <div className="rounded-2xl bg-white p-6 ring-1 ring-slate-200">
@@ -406,8 +409,9 @@ export default function Page() {
       >
         <Container className="py-16 sm:py-24">
           <SectionHeading
-            title="Why OpenBooks"
-            subtitle="Because every community deserves financial clarity."
+            kicker="Why OpenBooks"
+            title="Built for trust and clarity"
+            subtitle="Every community deserves financial transparency."
           />
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <FeatureCard title="Built for trust" icon={<AiOutlineSafety />}>
@@ -456,39 +460,23 @@ export default function Page() {
       {/* Join Early Access + Footer */}
       <section
         id="join"
-        className="relative border-t border-slate-200/70 bg-gradient-to-b from-emerald-50/60 to-white"
+        className="relative border-t border-slate-200/70 bg-gradient-to-b from-emerald-50/50 to-white"
       >
-        <Container className="py-16 sm:py-24 text-center">
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">
-            Start your community’s open ledger today.
+        <Container className="py-14 sm:py-20 text-center">
+          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700/80">
+            Get notified
+          </p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+            Start your community’s open ledger.
           </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-slate-600">
-            Join the early access list and be among the first to bring
-            transparency to your group’s finances.
+          <p className="mx-auto mt-3 max-w-lg text-slate-600">
+            Join the early access list. We’ll email you when OpenBooks is ready for you — no spam.
           </p>
-          <div className="mt-8">
-            <a
-              href="#"
-              className="inline-flex items-center gap-2 rounded-2xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white ring-1 ring-emerald-700/20 hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-            >
-              Join early access
-              <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
-                <path
-                  d="M5 12h14M13 5l7 7-7 7"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  fill="none"
-                />
-              </svg>
-            </a>
+          <div className="mx-auto mt-8 max-w-md">
+            <EarlyAccessForm />
           </div>
-          <p className="mt-3 text-xs text-slate-500">
-            No spam. We’ll only email you when OpenBooks is ready for you.
-          </p>
-          <hr className="mx-auto my-10 w-full border-slate-200" />
-          <p className="text-xs text-slate-500">© {new Date().getFullYear()} OpenBooks</p>
+          <hr className="mx-auto mt-14 w-full max-w-2xl border-slate-200" />
+          <p className="mt-6 text-xs text-slate-500">© {new Date().getFullYear()} OpenBooks</p>
         </Container>
       </section>
     </main>
