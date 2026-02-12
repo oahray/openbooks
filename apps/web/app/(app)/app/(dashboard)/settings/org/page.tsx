@@ -41,11 +41,11 @@ export default async function OrgAccessSettingsPage() {
         <h2 className="text-sm font-medium">Roles in this organization</h2>
         <div className="rounded-xl border p-4 text-sm text-muted-foreground space-y-2">
           <p className="text-xs uppercase tracking-wide text-foreground">
-            In plain language
+            Plainly
           </p>
           <ul className="list-disc pl-5 space-y-1">
             <li>
-              <span className="font-medium text-foreground">Owner</span> can
+              <span className="font-medium text-foreground">Owner/Admin</span> can
               manage the organization itself (name, public link), invite or
               remove members, and change roles.
             </li>
@@ -69,13 +69,35 @@ export default async function OrgAccessSettingsPage() {
       </section>
 
       <section className="space-y-3">
+        <h2 className="text-sm font-medium">Who can do what?</h2>
+        <div className="rounded-xl border p-4 text-sm overflow-x-auto">
+          <table className="w-full text-left text-muted-foreground">
+            <thead>
+              <tr className="border-b">
+                <th className="pb-2 pr-4 font-medium text-foreground">Action</th>
+                <th className="pb-2 pr-2">Owner/Admin</th>
+                <th className="pb-2 pr-2">Treasurer</th>
+                <th className="pb-2 pr-2">Auditor</th>
+                <th className="pb-2 pr-2">Member</th>
+              </tr>
+            </thead>
+            <tbody className="[&_tr]:border-b">
+              <tr><td className="py-1.5 pr-4">View transactions</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+              <tr><td className="py-1.5 pr-4">Create, edit, void transactions</td><td>✓</td><td>✓</td><td>—</td><td>—</td></tr>
+              <tr><td className="py-1.5 pr-4">Manage members & change roles</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td className="py-1.5 pr-4">Export reports</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="space-y-3">
         <h2 className="text-sm font-medium">Access model guarantees</h2>
         <div className="rounded-xl border p-4 text-sm text-muted-foreground space-y-2">
           <ul className="list-disc pl-5 space-y-1">
             <li>
               All data on this page is{" "}
-              <span className="font-medium">scoped to your selected org</span>{" "}
-              and enforced at the database level.
+              <span className="font-medium">scoped to your selected org</span>{" "}.
             </li>
             <li>
               Each user only sees organizations where they are a{" "}
@@ -88,7 +110,7 @@ export default async function OrgAccessSettingsPage() {
               past activity.
             </li>
             <li>
-              Public pages (when enabled in the future) will only ever show{" "}
+              Public pages will only ever show{" "}
               <span className="font-medium">aggregated, redacted data</span>—
               never memos, counterparties, or member email addresses.
             </li>

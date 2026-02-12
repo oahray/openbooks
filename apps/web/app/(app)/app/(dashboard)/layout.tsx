@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { cookies } from 'next/headers'
+import { cookies } from "next/headers";
+import Link from "next/link";
 import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 import { OrgSwitcher } from "@/components/org/OrgSwitcher";
 import { SignOutButton } from "@/components/ui/AuthButton";
@@ -46,7 +47,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 <OrgSwitcher orgs={orgs} currentId={selectedOrgId} />
               </div>
             )}
-            <div className="hidden md:block">
+            <div className="hidden md:flex items-center gap-3">
+              <Link
+                href="/app/invites"
+                className="text-sm text-muted-foreground hover:text-foreground"
+              >
+                Invites
+              </Link>
               <SignOutButton />
             </div>
           </div>
