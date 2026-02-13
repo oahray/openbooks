@@ -54,7 +54,7 @@ openbooks/
 ### Setup
 1. Clone the repo
    ```bash
-   git clone https://github.com/yourusername/openbooks.git
+   git clone https://github.com/oahray/openbooks.git
    cd openbooks
    ```
 

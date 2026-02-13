@@ -1,15 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { AddTransactionDialog } from "@/components/transactions/AddTransactionDialog";
 import { Org, Fund, Category } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+const FAB_ACTIONS = [
+  { id: "transaction", label: "New transaction", icon: Plus },
+] as const;
 
 export function MobileFAB({
   org,
@@ -20,46 +20,82 @@ export function MobileFAB({
   funds: Fund[];
   categories: Category[];
 }) {
-  const [open, setOpen] = React.useState(false);
+  const [expanded, setExpanded] = React.useState(false);
+  const [addTxOpen, setAddTxOpen] = React.useState(false);
+
+  const openAddTransaction = () => {
+    setExpanded(false);
+    setAddTxOpen(true);
+  };
 
   if (!org) return null;
 
   return (
-    <div className="fixed bottom-24 right-4 z-40 md:hidden safe-area-inset-bottom">
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>
-          <Button
-            size="lg"
-            className="h-14 w-14 rounded-full shadow-lg"
-            aria-label="Quick actions"
-          >
-            {open ? (
-              <X className="h-6 w-6" />
-            ) : (
-              <Plus className="h-6 w-6" />
+    <>
+      <div
+        className={cn(
+          "fixed bottom-24 right-4 z-40 md:hidden safe-area-inset-bottom flex flex-col items-end gap-3",
+          expanded && "pointer-events-auto"
+        )}
+      >
+        {/* Backdrop: tap to collapse speed-dial */}
+        {expanded && (
+          <button
+            type="button"
+            className="fixed inset-0 z-30 bg-black/20 md:hidden"
+            aria-label="Close menu"
+            onClick={() => setExpanded(false)}
+          />
+        )}
+
+        {/* Secondary FABs (speed-dial) */}
+        {FAB_ACTIONS.map((action, i) => (
+          <div
+            key={action.id}
+            className={cn(
+              "z-40 flex items-center gap-2 transition-all duration-200 ease-out",
+              expanded
+                ? "opacity-100 translate-y-0"
+                : "opacity-0 pointer-events-none translate-y-2"
             )}
-          </Button>
-        </DialogTrigger>
-        <DialogContent className="sm:max-w-md">
-          <div className="space-y-3 py-2">
-            <div className="space-y-1">
-              <h3 className="text-sm font-semibold">Quick actions</h3>
-              <p className="text-xs text-muted-foreground">
-                Create a new transaction
-              </p>
-            </div>
-            <div>
-              <AddTransactionDialog
-                org={org}
-                funds={funds}
-                categories={categories}
-                triggerType="default"
-                triggerLabel="New transaction"
-              />
-            </div>
+            style={{ transitionDelay: expanded ? `${i * 40}ms` : "0ms" }}
+          >
+            <span className="rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-xs font-medium shadow-md whitespace-nowrap">
+              {action.label}
+            </span>
+            <Button
+              size="lg"
+              className="h-12 w-12 rounded-full shadow-lg"
+              aria-label={action.label}
+              onClick={openAddTransaction}
+            >
+              <action.icon className="h-5 w-5" />
+            </Button>
           </div>
-        </DialogContent>
-      </Dialog>
-    </div>
+        ))}
+
+        {/* Main FAB */}
+        <Button
+          size="lg"
+          className={cn(
+            "h-14 w-14 rounded-full shadow-lg z-40 transition-transform duration-200",
+            expanded && "rotate-45"
+          )}
+          aria-label={expanded ? "Close quick actions" : "Quick actions"}
+          aria-expanded={expanded}
+          onClick={() => setExpanded((e) => !e)}
+        >
+          <Plus className="h-6 w-6" />
+        </Button>
+      </div>
+
+      <AddTransactionDialog
+        org={org}
+        funds={funds}
+        categories={categories}
+        open={addTxOpen}
+        onOpenChange={setAddTxOpen}
+      />
+    </>
   );
 }

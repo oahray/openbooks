@@ -16,6 +16,7 @@ import { summarizeActivity } from "@/components/activity/ActivityRow";
 import { ExpandableActivityRow } from "@/components/activity/ExpandableActivityRow";
 import { PaginationControls } from "@/components/common/PaginationControl";
 import { AttachmentList, type AttachmentRow } from "@/components/attachments/AttachmentList";
+import { ReceiptsFAB } from "@/components/layout/ReceiptsFAB";
 
 export const dynamic = "force-dynamic";
 
@@ -201,7 +202,10 @@ export default async function TxDetail({
           </div>
           <div className="flex items-center gap-2">
             <StatusBadge status={tx.status} />
-            <AttachmentsButton orgId={selected.id} txId={tx.id as string} />
+            {/* Manage Receipts only in Receipts tab on mobile to avoid duplicate entry points */}
+            <div className="hidden md:block">
+              <AttachmentsButton orgId={selected.id} txId={tx.id as string} />
+            </div>
           </div>
         </div>
               <div className="text-xs text-muted-foreground">
@@ -329,6 +333,8 @@ export default async function TxDetail({
           </div>
         </TabsContent>
       </TransactionTabs>
+
+      <ReceiptsFAB orgId={selected.id} txId={tx.id as string} />
     </main>
   );
 }
