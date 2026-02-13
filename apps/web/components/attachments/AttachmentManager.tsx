@@ -161,13 +161,13 @@ export function AttachmentManager({
         </Button>
       )}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-sm:w-[calc(100vw-2rem)] max-sm:max-w-[calc(100vw-2rem)] max-sm:min-w-0 max-sm:p-4 sm:max-w-xl">
+        <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden max-sm:w-[calc(100vw-2rem)] max-sm:max-w-[calc(100vw-2rem)] max-sm:min-w-0 max-sm:p-4 sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>Receipts</DialogTitle>
             <DialogDescription>Attach images or PDFs to this transaction.</DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-3 min-w-0">
+          <div className="flex min-h-0 flex-1 flex-col space-y-3 overflow-y-auto min-w-0">
             <div className="rounded-lg border border-dashed p-4 text-sm min-w-0">
               <div className="flex flex-col gap-3">
                 <div className="min-w-0">
@@ -234,7 +234,7 @@ export function AttachmentManager({
             </div>
           </div>
 
-          <DialogFooter className="sticky bottom-0 mt-4 border-t bg-background pt-4 -mx-6 px-6 -mb-6 pb-6 rounded-b-lg">
+          <DialogFooter className="shrink-0 border-t bg-background pt-4 -mx-6 px-6 -mb-6 pb-6 rounded-b-lg">
             <Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>
           </DialogFooter>
         </DialogContent>
