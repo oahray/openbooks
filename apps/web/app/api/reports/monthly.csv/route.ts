@@ -21,13 +21,10 @@ export async function GET(req: NextRequest) {
   const { data: org, error: orgErr } = await supa.from("orgs").select("id,name").eq("id", orgId).single();
   if (orgErr) return NextResponse.json({ error: orgErr.message }, { status: 400 });
 
-  // Determine caller's orgs (could pass org_id via cookie/param; here we expect UI to filter by selected org)
-  // If you store selected org in a cookie, resolve it; for simplicity assume a single org in context would be passed as header or param later.
-  // Here we will fetch all rows visible to the user and aggregate client-side; better would be require ?org_id=
-
   const { data: txs, error } = await supa
     .from("transactions")
     .select("date, amount_base_cents, category_id, org_id, status, voided_at")
+    .eq("org_id", orgId)
     .is("voided_at", null)
     .eq("status", "approved")
     .gte("date", from)
@@ -35,8 +32,8 @@ export async function GET(req: NextRequest) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
-  const { data: cats } = await supa.from("categories").select("id, type, name, org_id");
-  const catType = new Map((cats ?? []).map((c) => [c.id, { type: c.type as string, name: c.name as string, org: c.org_id as string }]));
+  const { data: cats } = await supa.from("categories").select("id, type, name").eq("org_id", orgId);
+  const catType = new Map((cats ?? []).map((c) => [c.id, { type: c.type as string, name: c.name as string }]));
 
   // CSV: date, org_id, category, type, amount_base
   const lines = ["date,org_id,category,type,amount_base"];

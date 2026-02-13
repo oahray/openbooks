@@ -24,13 +24,28 @@ function formatBytes(n: number) {
   return `${(n/1024/1024).toFixed(1)} MB`;
 }
 
-export function AttachmentManager({ orgId, txId }: { orgId: string; txId: string }) {
-  const [open, setOpen] = React.useState(false);
+export function AttachmentManager({
+  orgId,
+  txId,
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
+}: {
+  orgId: string;
+  txId: string;
+  /** When set, dialog is controlled and no trigger button is rendered (e.g. for FAB). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
+  const [internalOpen, setInternalOpen] = React.useState(false);
+  const isControlled = controlledOnOpenChange != null;
+  const open = isControlled ? (controlledOpen ?? false) : internalOpen;
+  const setOpen = isControlled ? (controlledOnOpenChange ?? (() => {})) : setInternalOpen;
   const [items, setItems] = React.useState<AttachmentRow[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [uploading, setUploading] = React.useState(false);
   const [progress, setProgress] = React.useState(0);
   const [error, setError] = React.useState<string | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const supa = supabaseBrowser();
   const router = useRouter();
@@ -135,35 +150,51 @@ export function AttachmentManager({ orgId, txId }: { orgId: string; txId: string
     // Create a short-lived signed URL for viewing
     const { data, error } = await supa.storage.from("receipts").createSignedUrl(item.path, 60);
     if (error || !data) return alert(error?.message ?? "Could not get URL");
-    window.open(data.signedUrl, "_blank");
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
   }
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="gap-2">
-        <Paperclip className="h-4 w-4" /> Manage Receipts
-      </Button>
+      {!isControlled && (
+        <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="gap-2">
+          <Paperclip className="h-4 w-4" /> Manage Receipts
+        </Button>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-xl">
+        <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden max-sm:w-[calc(100vw-2rem)] max-sm:max-w-[calc(100vw-2rem)] max-sm:min-w-0 max-sm:p-4 sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>Receipts</DialogTitle>
             <DialogDescription>Attach images or PDFs to this transaction.</DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-3">
-            <div className="rounded-lg border border-dashed p-4 text-sm">
-              <div className="flex items-center justify-between gap-3">
-                <div>
+          <div className="flex min-h-0 flex-1 flex-col space-y-3 overflow-y-auto min-w-0">
+            <div className="rounded-lg border border-dashed p-4 text-sm min-w-0">
+              <div className="flex flex-col gap-3">
+                <div className="min-w-0">
                   <div className="font-medium">Add files</div>
                   <div className="text-muted-foreground">PNG, JPG, WebP or PDF up to ~10MB each.</div>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    You can select multiple files at once
+                  </p>
                 </div>
-                <label className="inline-flex cursor-pointer items-center gap-2">
-                  <Input type="file" className="" accept="image/*,application/pdf" onChange={(e) => onFilesSelected(e.target.files)} multiple />
-                  <Button variant="secondary" size="sm">Choose files</Button>
-                </label>
-                <p className="mt-2 text-xs text-muted-foreground">
-                  You can select multiple files at once
-                </p>
+                <div className="flex items-center gap-2">
+                  <Input
+                    ref={fileInputRef}
+                    type="file"
+                    className="sr-only w-0 overflow-hidden"
+                    accept="image/*,application/pdf"
+                    onChange={(e) => onFilesSelected(e.target.files)}
+                    multiple
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    Choose files
+                  </Button>
+                </div>
               </div>
               {uploading && (
                 <div className="mt-3 flex items-center gap-2">
@@ -174,23 +205,25 @@ export function AttachmentManager({ orgId, txId }: { orgId: string; txId: string
               {error && <div className="mt-2 text-sm text-red-600">{error}</div>}
             </div>
 
-            <div className="mt-2">
+            <div className="mt-2 min-w-0 flex-1 min-h-0">
               <div className="mb-1 text-xs text-muted-foreground">{loading ? "Loading…" : `${items.length} file${items.length === 1 ? "" : "s"}`}</div>
-              <ScrollArea className="max-h-[320px] rounded-md border">
-                <div className="divide-y">
+              <ScrollArea className="max-h-[min(400px,55vh)] rounded-md border min-w-0">
+                <div className="divide-y min-w-0">
                   {items.map((it) => (
-                    <div key={it.id} className="flex items-center gap-3 p-3">
+                    <div key={it.id} className="flex min-w-0 items-center gap-2 p-3 sm:gap-3">
                       <Thumb kind={it.content_type} />
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 flex-1 overflow-hidden">
                         <div className="truncate font-medium">{it.file_name}</div>
-                        <div className="text-xs text-muted-foreground">{formatBytes(it.size_bytes)} • {new Date(it.uploaded_at).toLocaleString()}</div>
+                        <div className="truncate text-xs text-muted-foreground">{formatBytes(it.size_bytes)} • {new Date(it.uploaded_at).toLocaleString()}</div>
                       </div>
-                      <Button variant="ghost" size="icon" onClick={() => openPreview(it)} aria-label="Open">
-                        <FileText className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" onClick={() => remove(it.id)} aria-label="Delete">
-                        <Trash2 className="h-4 w-4 text-red-600" />
-                      </Button>
+                      <div className="flex flex-shrink-0 gap-0">
+                        <Button variant="ghost" size="icon" onClick={() => openPreview(it)} aria-label="Open">
+                          <FileText className="h-4 w-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => remove(it.id)} aria-label="Delete">
+                          <Trash2 className="h-4 w-4 text-red-600" />
+                        </Button>
+                      </div>
                     </div>
                   ))}
                   {!loading && items.length === 0 && (
@@ -201,7 +234,7 @@ export function AttachmentManager({ orgId, txId }: { orgId: string; txId: string
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="shrink-0 border-t bg-background pt-4 -mx-6 px-6 -mb-6 pb-6 rounded-b-lg">
             <Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>
           </DialogFooter>
         </DialogContent>

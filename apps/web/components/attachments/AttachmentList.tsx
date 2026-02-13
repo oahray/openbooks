@@ -3,11 +3,13 @@
 
 import * as React from "react";
 import { supabaseBrowser } from "@/lib/supabase/browser";
-import { Paperclip, FileText, Image as ImageIcon, ExternalLink, X } from "lucide-react";
+import { Paperclip, FileText, Image as ImageIcon, ExternalLink, X, Expand } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 
 export type AttachmentRow = {
@@ -82,7 +84,7 @@ export function AttachmentList({ attachments }: { attachments: AttachmentRow[] }
       setImagePreview({ url, name: att.file_name });
     } else {
       // Open PDF/other files in new tab
-      window.open(url, "_blank");
+      window.open(url, "_blank", "noopener,noreferrer");
     }
   }
 
@@ -123,7 +125,7 @@ export function AttachmentList({ attachments }: { attachments: AttachmentRow[] }
         return (
           <div
             key={att.id}
-            className="flex flex-col rounded-lg border p-3 space-y-2"
+            className="flex flex-col rounded-lg border p-3 space-y-2 w-full"
           >
             <div className="flex items-start gap-2">
               <div className="flex-shrink-0 pt-0.5">
@@ -140,15 +142,22 @@ export function AttachmentList({ attachments }: { attachments: AttachmentRow[] }
             </div>
 
             {isImage && signedUrl ? (
-              <div className="rounded-md overflow-hidden border bg-muted/30">
+              <button
+                type="button"
+                className="relative rounded-md overflow-hidden border bg-muted/30 aspect-square w-full group focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                onClick={() => openPreview(att, true)}
+                aria-label={`View full image: ${att.file_name}`}
+              >
                 <img
                   src={signedUrl}
-                  alt={att.file_name}
-                  className="w-full h-auto max-h-32 object-contain cursor-pointer hover:opacity-80 transition-opacity"
+                  alt=""
+                  className="w-full h-full object-cover transition-opacity group-hover:opacity-90"
                   loading="lazy"
-                  onClick={() => openPreview(att, true)}
                 />
-              </div>
+                <span className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors pointer-events-none">
+                  <Expand className="h-8 w-8 text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-md" aria-hidden />
+                </span>
+              </button>
             ) : isPdf ? (
               <Button
                 variant="outline"
@@ -177,6 +186,12 @@ export function AttachmentList({ attachments }: { attachments: AttachmentRow[] }
       {/* Image Preview Modal */}
       <Dialog open={!!imagePreview} onOpenChange={(open) => !open && setImagePreview(null)}>
         <DialogContent className="max-w-4xl w-full p-0 bg-black/95">
+          <DialogTitle className="sr-only">
+            {imagePreview ? `Image preview: ${imagePreview.name}` : "Image preview"}
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            Preview of receipt image. Use the close button to exit.
+          </DialogDescription>
           <div className="relative">
             <Button
               variant="ghost"

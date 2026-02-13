@@ -29,15 +29,23 @@ export function AddTransactionDialog({
   funds,
   categories,
   triggerType = "default",
-  triggerLabel = "New transaction"
+  triggerLabel = "New transaction",
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
 }: {
   org: Org;
   funds: Fund[];
   categories: Category[];
   triggerType?: string;
   triggerLabel?: string;
+  /** When set, dialog is controlled and no trigger button is rendered (for FAB/speed-dial). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = React.useState(false);
+  const [internalOpen, setInternalOpen] = React.useState(false);
+  const isControlled = controlledOnOpenChange != null;
+  const open = isControlled ? (controlledOpen ?? false) : internalOpen;
+  const setOpen = isControlled ? (controlledOnOpenChange ?? (() => {})) : setInternalOpen;
   const [fundId, setFundId] = React.useState<string>(funds[0]?.id ?? "");
   const [catId, setCatId] = React.useState<string>("");
   const [amount, setAmount] = React.useState<string>("");
@@ -112,9 +120,11 @@ export function AddTransactionDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-       <Button variant={triggerType as DialogTriggerVariant}>{triggerLabel}</Button>
-      </DialogTrigger>
+      {!isControlled && (
+        <DialogTrigger asChild>
+          <Button variant={triggerType as DialogTriggerVariant}>{triggerLabel}</Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>New transaction</DialogTitle>
