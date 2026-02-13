@@ -45,6 +45,7 @@ export function AttachmentManager({
   const [uploading, setUploading] = React.useState(false);
   const [progress, setProgress] = React.useState(0);
   const [error, setError] = React.useState<string | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const supa = supabaseBrowser();
   const router = useRouter();
@@ -149,7 +150,7 @@ export function AttachmentManager({
     // Create a short-lived signed URL for viewing
     const { data, error } = await supa.storage.from("receipts").createSignedUrl(item.path, 60);
     if (error || !data) return alert(error?.message ?? "Could not get URL");
-    window.open(data.signedUrl, "_blank");
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -176,10 +177,24 @@ export function AttachmentManager({
                     You can select multiple files at once
                   </p>
                 </div>
-                <label className="flex cursor-pointer items-center gap-2">
-                  <Input type="file" className="max-w-full" accept="image/*,application/pdf" onChange={(e) => onFilesSelected(e.target.files)} multiple />
-                  <Button variant="secondary" size="sm">Choose files</Button>
-                </label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    ref={fileInputRef}
+                    type="file"
+                    className="sr-only w-0 overflow-hidden"
+                    accept="image/*,application/pdf"
+                    onChange={(e) => onFilesSelected(e.target.files)}
+                    multiple
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    Choose files
+                  </Button>
+                </div>
               </div>
               {uploading && (
                 <div className="mt-3 flex items-center gap-2">
@@ -190,9 +205,9 @@ export function AttachmentManager({
               {error && <div className="mt-2 text-sm text-red-600">{error}</div>}
             </div>
 
-            <div className="mt-2 min-w-0">
+            <div className="mt-2 min-w-0 flex-1 min-h-0">
               <div className="mb-1 text-xs text-muted-foreground">{loading ? "Loading…" : `${items.length} file${items.length === 1 ? "" : "s"}`}</div>
-              <ScrollArea className="max-h-[320px] rounded-md border min-w-0">
+              <ScrollArea className="max-h-[min(400px,55vh)] rounded-md border min-w-0">
                 <div className="divide-y min-w-0">
                   {items.map((it) => (
                     <div key={it.id} className="flex min-w-0 items-center gap-2 p-3 sm:gap-3">
@@ -219,7 +234,7 @@ export function AttachmentManager({
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="sticky bottom-0 mt-4 border-t bg-background pt-4 -mx-6 px-6 -mb-6 pb-6 rounded-b-lg">
             <Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>
           </DialogFooter>
         </DialogContent>
