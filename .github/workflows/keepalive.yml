@@ -1,0 +1,47 @@
+# Ping deployed app(s) every 3 days so Supabase (free tier) does not pause from inactivity.
+#
+# Secrets:
+#   KEEPALIVE_URL         - Production URL (required if no staging), e.g. https://your-app.vercel.app/api/keepalive
+#   KEEPALIVE_URL_STAGING - Staging URL (optional)
+#   KEEPALIVE_SECRET      - Optional. If set, the app must have the same KEEPALIVE_SECRET in its env;
+#                           the workflow sends it as Authorization: Bearer <secret>. Stops random callers from hitting the endpoint.
+
+name: Keepalive
+
+on:
+  schedule:
+    # Every 3 days at 00:00 UTC
+    - cron: "0 0 */3 * *"
+  workflow_dispatch: # Allow manual run from Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping keepalive endpoint(s)
+        env:
+          PROD: ${{ secrets.KEEPALIVE_URL }}
+          STAGING: ${{ secrets.KEEPALIVE_URL_STAGING }}
+          KEEPALIVE_SECRET: ${{ secrets.KEEPALIVE_SECRET }}
+        run: |
+          if [ -z "$PROD" ] && [ -z "$STAGING" ]; then
+            echo "Set at least one secret: KEEPALIVE_URL (prod) and/or KEEPALIVE_URL_STAGING (staging)"
+            exit 1
+          fi
+          failed=0
+          ping_url() {
+            if [ -n "$KEEPALIVE_SECRET" ]; then
+              curl -sf --max-time 30 -H "Authorization: Bearer $KEEPALIVE_SECRET" "$1"
+            else
+              curl -sf --max-time 30 "$1"
+            fi
+          }
+          if [ -n "$PROD" ]; then
+            echo "Pinging production..."
+            ping_url "$PROD" && echo "Production OK" || { echo "Production failed"; failed=1; }
+          fi
+          if [ -n "$STAGING" ]; then
+            echo "Pinging staging..."
+            ping_url "$STAGING" && echo "Staging OK" || { echo "Staging failed"; failed=1; }
+          fi
+          [ $failed -eq 0 ] || exit 1

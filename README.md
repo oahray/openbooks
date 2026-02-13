@@ -104,6 +104,19 @@ openbooks/
 
 ---
 
+## Keepalive (Supabase free tier)
+
+On the free tier, Supabase can pause your project after inactivity. A GitHub Actions workflow (`.github/workflows/keepalive.yml`) pings your deployed app(s) every 3 days so the project stays active.
+
+**Setup:** After deploying, add repository secrets (and optional app env):
+
+- **`KEEPALIVE_URL`** — Keepalive URL (if you have your production app on the free tier), e.g. `https://your-app.vercel.app/api/keepalive`
+- **`KEEPALIVE_URL_STAGING`** — (Optional) Staging/sandbox keepalive URL
+- **`KEEPALIVE_SECRET`** — (Recommended) Shared secret so only your workflow can call the endpoint. Set the same value in your app’s env (e.g. `KEEPALIVE_SECRET` on your host, like Vercel). The workflow sends it as `Authorization: Bearer <secret>`. This is recommended, since the endpoint is public and can be guessed.
+
+The workflow runs on schedule and on manual trigger from the Actions tab.
+
+---
 
 ## Roadmap
 - [ ] CSV import (mapping UI)
