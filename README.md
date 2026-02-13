@@ -16,7 +16,7 @@ OpenBooks is a community budget tracker for small orgs (small fund-raisers, esta
 
 ## Target Features (MVP)
 - Multi-tenant orgs, private by default
-- Role-based permissions (Owner, Treasurer, Auditor, Member)
+- Role-based permissions (Owner, Admin, Treasurer, Auditor, Member)
 - Funds & categories (income/expense)
 - Multi-currency with base currency and manual FX rates
 - Transactions with draft → review → approved lifecycle
@@ -30,15 +30,19 @@ OpenBooks is a community budget tracker for small orgs (small fund-raisers, esta
 ## Project Structure
 ```
 openbooks/
-├─ app/                # Next.js app router pages
-├─ components/         # Shared UI components (shadcn/ui based)
-├─ lib/                # Supabase client, helpers, utils
-├─ supabase/           # Database migrations, policies, SQL
+├─ apps/
+│  └─ web/             # Next.js app (App Router) + UI
+│     ├─ app/
+│     ├─ components/
+│     ├─ lib/
+│     ├─ styles/
+│     └─ .env.local    # Local env (do not commit)
+├─ supabase/           # Supabase CLI project (migrations, seeds, edge functions)
 │  ├─ migrations/
-│  └─ seed/            # Local seed scripts
-├─ public/             # Static assets
-├─ .env.local          # Supabase keys, Postmark token, etc.
-├─ package.json
+│  ├─ seeds/
+│  └─ functions/
+├─ package.json        # Workspace scripts (pnpm)
+├─ pnpm-workspace.yaml
 └─ README.md
 ```
 
@@ -48,8 +52,9 @@ openbooks/
 
 ### Prerequisites
 - Node.js (>=18)
-- pnpm or npm
-- Supabase account
+- pnpm
+- Supabase account (for a hosted project)
+- Supabase CLI (for local development) — `https://supabase.com/docs/guides/local-development/cli/getting-started`
 
 ### Setup
 1. Clone the repo
@@ -63,20 +68,36 @@ openbooks/
    pnpm install
    ```
 
-3. Copy `.env.example` to `.env.local` and fill in:
+3. Configure env
+
+   Copy `.env.example` → `apps/web/.env.local` and fill in the values you’re using:
+
    ```env
    NEXT_PUBLIC_SUPABASE_URL=...
    NEXT_PUBLIC_SUPABASE_ANON_KEY=...
    SUPABASE_SERVICE_ROLE_KEY=...
+   # Optional integrations (only if you enable them)
    POSTMARK_API_KEY=...
+   POSTHOG_API_KEY=...
+   SENTRY_DSN=...
    ```
 
-4. Start dev server
+4. (Recommended) Start local Supabase + run migrations/seeds
+
    ```bash
-   pnpm dev -p 3579
+   supabase start
+   pnpm db:reset
    ```
 
-5. Visit http://localhost:3579
+   This uses the Supabase project in `supabase/` and will apply migrations + seed data.
+
+5. Start the dev server
+   ```bash
+   pnpm dev
+   ```
+   Note: the root `pnpm dev` script runs the web app on port **3579** by default.
+
+6. Visit `http://localhost:3579`
 
 ---
 
