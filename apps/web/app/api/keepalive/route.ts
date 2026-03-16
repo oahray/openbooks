@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase/admin";
+import { supabaseServerRoute } from "@/lib/supabase/server-route";
 
 /**
  * GET /api/keepalive
@@ -50,13 +50,11 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (url && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    try {
-      await supabaseAdmin.from("early_access_signups").select("id").limit(1);
-    } catch {
-      // Ignore errors; still return 200 so the cron does not alert
-    }
+  try {
+    const supa = supabaseServerRoute();
+    await supa.from("early_access_signups").select("id").limit(1);
+  } catch {
+    // Ignore errors; still return 200 so the cron does not alert
   }
 
   return NextResponse.json({ ok: true, ts: new Date().toISOString() });
