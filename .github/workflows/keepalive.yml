@@ -1,8 +1,8 @@
 # Ping deployed app(s) every 3 days so Supabase (free tier) does not pause from inactivity.
 #
 # Secrets:
-#   KEEPALIVE_URL         - Production URL (required if no staging), e.g. https://your-app.vercel.app/api/keepalive
-#   KEEPALIVE_URL_STAGING - Staging URL (optional)
+#   APP_BASE_URL         - Production URL (required if no staging), e.g. https://your-app.vercel.app/api/keepalive
+#   STAGING_APP_BASE_URL - Staging URL (optional)
 
 name: Keepalive
 
@@ -22,7 +22,7 @@ jobs:
           STAGING_BASE: ${{ secrets.STAGING_APP_BASE_URL }}
         run: |
           if [ -z "$PROD_BASE" ] && [ -z "$STAGING_BASE" ]; then
-            echo "Set at least one secret: KEEPALIVE_BASE_URL (prod) and/or KEEPALIVE_STAGING_BASE_URL (staging)"
+            echo "Set at least one secret: APP_BASE_URL (prod) and/or STAGING_APP_BASE_URL (staging)"
             exit 1
           fi
           failed=0
