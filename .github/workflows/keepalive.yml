@@ -1,4 +1,4 @@
-# Ping deployed app(s) every 3 days so Supabase (free tier) does not pause from inactivity.
+# Ping deployed app(s) so Supabase (free tier) does not pause from inactivity.
 #
 # Secrets:
 #   APP_BASE_URL         - Production URL (required if no staging), e.g. https://your-app.vercel.app/api/keepalive
@@ -29,12 +29,20 @@ jobs:
           ping_url() {
             curl -sf --max-time 30 "$1"
           }
-          if [ -n "$PROD_BASE" ]; then
-            echo "Pinging production..."
-            ping_url "$PROD_BASE/api/keepalive" && echo "Production OK" || { echo "Production failed"; failed=1; }
-          fi
-          if [ -n "$STAGING_BASE" ]; then
-            echo "Pinging staging..."
-            ping_url "$STAGING_BASE/api/keepalive" && echo "Staging OK" || { echo "Staging failed"; failed=1; }
-          fi
+          # Supabase free-tier can be sensitive to "inactivity". We send multiple pings per day.
+          for i in 1 2 3 4 5; do
+            echo "Ping batch $i/5"
+            if [ -n "$PROD_BASE" ]; then
+              echo "Pinging production..."
+              ping_url "$PROD_BASE/api/keepalive" && echo "Production OK" || { echo "Production failed"; failed=1; }
+            fi
+            if [ -n "$STAGING_BASE" ]; then
+              echo "Pinging staging..."
+              ping_url "$STAGING_BASE/api/keepalive" && echo "Staging OK" || { echo "Staging failed"; failed=1; }
+            fi
+            # Don’t sleep after the last batch
+            if [ "$i" != "5" ]; then
+              sleep 60
+            fi
+          done
           [ $failed -eq 0 ] || exit 1
