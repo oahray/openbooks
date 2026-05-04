@@ -1,5 +1,7 @@
 # OpenBooks
 
+[![CI](https://github.com/oahray/openbooks/actions/workflows/ci.yml/badge.svg)](https://github.com/oahray/openbooks/actions/workflows/ci.yml)
+
 OpenBooks is a community budget tracker for small orgs (small fund-raisers, estates, clubs, co‑operatives). It helps keep finances transparent and accountable with role-based access, multi-currency support, receipts, and optional public pages.
 
 ---
@@ -8,9 +10,7 @@ OpenBooks is a community budget tracker for small orgs (small fund-raisers, esta
 - **Frontend:** Next.js (App Router) + TypeScript + Tailwind + shadcn/ui
 - **Backend:** Supabase (Postgres, Auth with RLS, Storage)
 - **APIs/Jobs:** Supabase Edge Functions
-- **Notifications:** Postmark (email)
-- **Analytics:** PostHog
-- **Error Tracking:** Sentry
+- **Optional integrations:** Cloudflare Turnstile for signup abuse protection, Sentry for error tracking
 
 ---
 
@@ -54,7 +54,7 @@ openbooks/
 - Node.js (>=18)
 - pnpm
 - Supabase account (for a hosted project)
-- Supabase CLI (for local development) — `https://supabase.com/docs/guides/local-development/cli/getting-started`
+- Supabase CLI (for local development) - `https://supabase.com/docs/guides/local-development/cli/getting-started`
 
 ### Setup
 1. Clone the repo
@@ -73,17 +73,22 @@ openbooks/
    Copy `.env.example` → `apps/web/.env.local` and fill in the values you’re using:
 
    ```env
-   NEXT_PUBLIC_SUPABASE_URL=...
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-   SUPABASE_SERVICE_ROLE_KEY=...
-   # Optional integrations (only if you enable them)
-   POSTMARK_API_KEY=...
-   POSTHOG_API_KEY=...
-   SENTRY_DSN=...
-   # Early-access signup abuse protection (landing page): get keys at https://dash.cloudflare.com/?to=/:account/turnstile
-   # NEXT_PUBLIC_TURNSTILE_SITE_KEY=...
-   # TURNSTILE_SECRET_KEY=...
+   NEXT_PUBLIC_SUPABASE_URL=
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=
+   SUPABASE_SERVICE_ROLE_KEY=
+   NEXT_PUBLIC_SITE_URL=http://localhost:3579
+   NEXT_PUBLIC_APP_URL=http://localhost:3579
+   NEXT_PUBLIC_NODE_ENV=development
+   # Optional: early-access signup abuse protection
+   NEXT_PUBLIC_TURNSTILE_SITE_KEY=
+   TURNSTILE_SECRET_KEY=
+   # Optional: protect /api/keepalive with a shared Bearer token
+   KEEPALIVE_SECRET=
+   # Optional/reserved integrations
+   SENTRY_DSN=
    ```
+
+   Keep `SUPABASE_SERVICE_ROLE_KEY` server-only. It is used by server routes/pages and must never be exposed as a `NEXT_PUBLIC_*` value.
 
 4. (Recommended) Start local Supabase + run migrations/seeds
 
@@ -106,13 +111,13 @@ openbooks/
 
 ## Keepalive (Supabase free tier)
 
-On the free tier, Supabase can pause your project after inactivity. A GitHub Actions workflow (`.github/workflows/keepalive.yml`) pings your deployed app(s) every 3 days so the project stays active.
+On the free tier, Supabase can pause your project after inactivity. A GitHub Actions workflow (`.github/workflows/keepalive.yml`) pings your deployed app(s) daily so the project stays active.
 
-**Setup:** After deploying, add repository secrets (and optional app env):
+**Setup:** After deploying, add repository secrets:
 
-- **`KEEPALIVE_URL`** — Keepalive URL (if you have your production app on the free tier), e.g. `https://your-app.vercel.app/api/keepalive`
-- **`KEEPALIVE_URL_STAGING`** — (Optional) Staging/sandbox keepalive URL
-- **`KEEPALIVE_SECRET`** — (Recommended) Shared secret so only your workflow can call the endpoint. Set the same value in your app’s env (e.g. `KEEPALIVE_SECRET` on your host, like Vercel). The workflow sends it as `Authorization: Bearer <secret>`. This is recommended, since the endpoint is public and can be guessed.
+- **`APP_BASE_URL`** - Production app URL, e.g. `https://your-app.vercel.app`
+- **`STAGING_APP_BASE_URL`** - Optional staging/sandbox app URL
+- **`KEEPALIVE_SECRET`** - Optional shared secret. Set the same value in your app host env; when present, the workflow sends it as `Authorization: Bearer <secret>` and `/api/keepalive` rejects unauthenticated requests.
 
 The workflow runs on schedule and on manual trigger from the Actions tab.
 

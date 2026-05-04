@@ -290,7 +290,7 @@ export default function Page() {
                 Finances made open, for the communities that care.
               </h1>
               <p className="mt-4 max-w-xl text-lg text-slate-600">
-                OpenBooks helps groups, estates, and cooperatives stay transparent — together. Track funds, share updates, and build trust with everyone who contributes.
+                OpenBooks helps groups, estates, and cooperatives stay transparent and accountable together. Track funds, share updates, and build trust with everyone who contributes.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <PrimaryButton href="#join">Join early access</PrimaryButton>
@@ -470,7 +470,7 @@ export default function Page() {
             Start your community’s open ledger.
           </h2>
           <p className="mx-auto mt-3 max-w-lg text-slate-600">
-            Join the early access list. We’ll email you when OpenBooks is ready for you — no spam.
+            Join the early access list. We’ll email you when OpenBooks is ready for you.
           </p>
           <div className="mx-auto mt-8 max-w-md">
             <EarlyAccessForm />

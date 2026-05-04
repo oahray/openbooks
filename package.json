@@ -1,4 +1,5 @@
 {
+	"packageManager": "pnpm@10.16.1",
 	"scripts": {
 		"dev": "pnpm --filter web dev -p 3579",
 		"build": "pnpm -r build",
@@ -21,5 +22,10 @@
 	},
 	"devDependencies": {
 		"@types/node": "^20.19.15"
+	},
+	"pnpm": {
+		"overrides": {
+			"postcss": "^8.5.14"
+		}
 	}
 }

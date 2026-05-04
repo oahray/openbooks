@@ -9,7 +9,7 @@ import { supabaseServerRoute } from "@/lib/supabase/server-route";
  *
  * - Uses a tiny SELECT on early_access_signups (read-only, limit 1).
  * - Includes a very basic in-memory IP throttle to avoid abuse.
- * - No auth/secret required; protection is via obscurity + low impact.
+ * - If KEEPALIVE_SECRET is configured, requires Authorization: Bearer <secret>.
  */
 
 const WINDOW_MS = 60_000; // 1 minute
@@ -44,7 +44,17 @@ function getIp(req: NextRequest): string {
   return "unknown";
 }
 
+function isAuthorized(req: NextRequest): boolean {
+  const secret = process.env.KEEPALIVE_SECRET;
+  if (!secret) return true;
+  return req.headers.get("authorization") === `Bearer ${secret}`;
+}
+
 export async function GET(req: NextRequest) {
+  if (!isAuthorized(req)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const ip = getIp(req);
   if (!checkIpRate(ip).allowed) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });

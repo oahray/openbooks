@@ -8,7 +8,7 @@ export async function getSelectedOrg() {
 
   // 1) load all orgs the user belongs to
   const user = await getCurrentUser();
-  if (!user) return { orgs: [], selected: null as null };
+  if (!user) return { orgs: [], selected: null as null, orgsLoadError: false };
 
   const { data: orgsData, error } = await supabase
     .from("orgs")
@@ -17,7 +17,7 @@ export async function getSelectedOrg() {
 
   if (error) {
     console.error(error);
-    return { orgs: [], selected: null as null };
+    return { orgs: [], selected: null as null, orgsLoadError: true };
   }
 
   const orgs = (orgsData ?? []).map((o: Org) => ({
@@ -30,5 +30,5 @@ export async function getSelectedOrg() {
   const selected =
     (cookieId && orgs.find((o) => o.id === cookieId)) || orgs[0] || null;
 
-  return { orgs, selected };
+  return { orgs, selected, orgsLoadError: false };
 }
