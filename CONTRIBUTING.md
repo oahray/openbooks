@@ -7,6 +7,7 @@ Thanks for taking the time to contribute.
 - **Be kind and constructive.** Assume good intent.
 - **Keep PRs focused.** Small, reviewable changes > large refactors.
 - **Avoid secrets.** Never commit keys/tokens (anything from `.env*`).
+- Follow the project [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Development setup
 
