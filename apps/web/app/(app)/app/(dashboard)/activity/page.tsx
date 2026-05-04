@@ -5,6 +5,8 @@ import { ActivityRow } from "@/components/activity/ActivityRow";
 import { PaginationControls } from "@/components/common/PaginationControl";
 import { ActivityEvent } from "@/lib/types";
 import { DataError } from "@/components/common/DataError";
+import { requireOrgRoleAccess } from "@/lib/require-page-access";
+import { navShowsActivity } from "@/lib/nav-access";
 
 export const dynamic = "force-dynamic"; // always reflect latest events
 
@@ -18,6 +20,7 @@ export default async function ActivityPage({
     to?: string | string[];
   };
   const { selected, orgsLoadError } = await getSelectedOrg();
+  await requireOrgRoleAccess(selected?.id ?? null, navShowsActivity);
   if (orgsLoadError) {
     return (
       <main className="py-10">

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Menu, Settings, Mail } from "lucide-react";
+import { Menu, Settings, Mail, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,18 +16,32 @@ import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import type { OrgRole } from "@/lib/types";
+import {
+  navShowsActivity,
+  navShowsSettings,
+} from "@/lib/nav-access";
 
 export function MobileHeaderMenu({
   orgs,
   currentOrgId,
+  orgRole,
 }: {
   orgs: OrgOption[];
   currentOrgId: string | null;
+  orgRole: OrgRole | null;
 }) {
   const [open, setOpen] = React.useState(false);
   const pathname = usePathname();
 
-  const navItems = [{ href: "/app/settings", label: "Settings", icon: Settings }];
+  const extraNavItems = [
+    ...(navShowsActivity(orgRole)
+      ? [{ href: "/app/activity", label: "Activity", icon: History }]
+      : []),
+    ...(navShowsSettings(orgRole)
+      ? [{ href: "/app/settings", label: "Settings", icon: Settings }]
+      : []),
+  ];
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -51,31 +65,33 @@ export function MobileHeaderMenu({
             </div>
           )}
 
-          <div className="space-y-1">
-            <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Navigation
+          {extraNavItems.length > 0 && (
+            <div className="space-y-1">
+              <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Navigation
+              </div>
+              {extraNavItems.map((item) => {
+                const Icon = item.icon;
+                const active = pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    className={cn(
+                      "flex items-center gap-3 px-3 py-2 rounded-lg transition-colors",
+                      active
+                        ? "bg-muted text-foreground"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                    )}
+                  >
+                    <Icon className="h-4 w-4" />
+                    <span className="text-sm">{item.label}</span>
+                  </Link>
+                );
+              })}
             </div>
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-2 rounded-lg transition-colors",
-                    active
-                      ? "bg-muted text-foreground"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                  )}
-                >
-                  <Icon className="h-4 w-4" />
-                  <span className="text-sm">{item.label}</span>
-                </Link>
-              );
-            })}
-          </div>
+          )}
 
           <div className="space-y-1 pt-4 border-t">
             <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">

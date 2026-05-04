@@ -10,6 +10,7 @@ import { MobileHeaderMenu } from "@/components/layout/MobileHeaderMenu";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { OBLogo } from "@/components/common/Logo";
 import { DataError } from "@/components/common/DataError";
+import { getOrgRoleForUser } from "@/lib/get-org-role";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
@@ -27,6 +28,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const orgs = (orgsData ?? []) as { id: string; name: string }[];
   const selectedOrgId = (await cookies()).get("org_id")?.value || orgs[0]?.id || null;
+  const orgRole = await getOrgRoleForUser(supabase, user.id, selectedOrgId);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -36,7 +38,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <div className="ml-auto flex items-center gap-2 md:gap-4">
             {/* Mobile: Menu button */}
             {!!orgs.length && (
-              <MobileHeaderMenu orgs={orgs} currentOrgId={selectedOrgId} />
+              <MobileHeaderMenu
+                orgs={orgs}
+                currentOrgId={selectedOrgId}
+                orgRole={orgRole}
+              />
             )}
             {/* Desktop: Org switcher and account menu */}
             {!!orgs.length && (
@@ -53,7 +59,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         </div>
 
-        {!!orgs.length && <TopNav />}
+        {!!orgs.length && <TopNav orgRole={orgRole} />}
       </header>
       <main className="flex-1 pt-20 md:pt-0 pb-24 md:pb-6">
         <div className="mx-auto max-w-7xl px-3 sm:px-4 py-4 md:py-6">
@@ -68,7 +74,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <SessionProvider user={userSnapshot}>{children}</SessionProvider>
         </div>
       </main>
-      {!!orgs.length && <MobileBottomNav />}
+      {!!orgs.length && <MobileBottomNav orgRole={orgRole} />}
     </div>
   );
 }

@@ -10,7 +10,7 @@ OpenBooks is a community budget tracker for small orgs (small fund-raisers, esta
 - **Frontend:** Next.js (App Router) + TypeScript + Tailwind + shadcn/ui
 - **Backend:** Supabase (Postgres, Auth with RLS, Storage)
 - **APIs/Jobs:** Supabase Edge Functions
-- **Optional integrations:** Cloudflare Turnstile for signup abuse protection, Sentry for error tracking
+- **Optional integrations:** Cloudflare Turnstile for signup abuse protection
 
 ---
 
@@ -24,6 +24,15 @@ OpenBooks is a community budget tracker for small orgs (small fund-raisers, esta
 - Reports: balances, monthly summaries, CSV export
 - Audit trail (append-only)
 - Optional public read-only page (aggregated, no sensitive data)
+
+---
+
+## Project Status
+- **Stage**: Early but usable MVP; expect some rough edges and design iteration.
+- **UI/UX**:
+  - Dashboard UI patterns are the “source of truth” for look and feel (Tailwind + shadcn/ui).
+  - Landing page is slated for a **revamp** to better match the in-app design system.
+- **Security model note**: transaction `memo`/`counterparty` and audit/workflow fields are **redacted for Members at the database layer**; staff roles see full details.
 
 ---
 
@@ -84,8 +93,6 @@ openbooks/
    TURNSTILE_SECRET_KEY=
    # Optional: protect /api/keepalive with a shared Bearer token
    KEEPALIVE_SECRET=
-   # Optional/reserved integrations
-   SENTRY_DSN=
    ```
 
    Keep `SUPABASE_SERVICE_ROLE_KEY` server-only. It is used by server routes/pages and must never be exposed as a `NEXT_PUBLIC_*` value.
@@ -106,6 +113,30 @@ openbooks/
    Note: the root `pnpm dev` script runs the web app on port **3579** by default.
 
 6. Visit `http://localhost:3579`
+
+### Troubleshooting (Supabase CLI)
+
+**`[Sentry] DsnParseError: invalid scheme`** when running `supabase` (especially after `brew install supabase`)
+
+Some Supabase CLI distributions (notably certain Homebrew bottles) ship a binary whose embedded Sentry DSN is malformed. The Sentry SDK then aborts during `sentry.Init` before the command runs. Verified locally:
+
+- The error reproduces even with **`env -i HOME=$HOME PATH=… supabase …`** (so it’s not your shell, `~/.supabase/`, or `SENTRY_DSN`).
+- The same version downloaded directly from [supabase/cli releases](https://github.com/supabase/cli/releases) works without errors.
+
+**Workaround** — use the official release binary instead of the Homebrew-installed one:
+
+```bash
+# Pick the asset for your OS/arch (example: Apple Silicon).
+curl -fsSL -o /tmp/sb.tar.gz \
+  https://github.com/supabase/cli/releases/download/v2.98.1/supabase_darwin_arm64.tar.gz
+mkdir -p /tmp/sb-test && tar -xzf /tmp/sb.tar.gz -C /tmp/sb-test
+/tmp/sb-test/supabase migration up --local
+```
+
+Other notes:
+
+- **`open …/.supabase/profile: no such file`** in `--debug` output is harmless; the CLI falls back to the default `supabase` profile.
+- `pnpm db:migrate:up`, `pnpm db:reset`, and `pnpm db:diff` use whatever `supabase` is first on your `PATH`. To temporarily prefer the release binary, prepend its directory to `PATH` for that shell.
 
 ---
 

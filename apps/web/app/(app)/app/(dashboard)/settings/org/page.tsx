@@ -1,9 +1,12 @@
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { getSelectedOrg } from "@/lib/get-selected-org";
 import { PublicLinkSettings } from "@/components/org/PublicLinkSettings";
+import { requireOrgRoleAccess } from "@/lib/require-page-access";
+import { settingsShowsOrgLink } from "@/lib/nav-access";
 
 export default async function OrgAccessSettingsPage() {
   const { selected } = await getSelectedOrg();
+  await requireOrgRoleAccess(selected?.id ?? null, settingsShowsOrgLink);
 
   if (!selected) {
     return (

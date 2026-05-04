@@ -6,6 +6,8 @@ import { getSelectedOrg } from "@/lib/get-selected-org";
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { AddCategoryDialog } from "@/components/categories/AddCategoryDialog";
 import { EditCategoryDialog } from "@/components/categories/EditCategoryDialog";
+import { requireOrgRoleAccess } from "@/lib/require-page-access";
+import { settingsShowsFundsCategoriesLinks } from "@/lib/nav-access";
 
 export default async function CategoriesPage({
   searchParams,
@@ -13,6 +15,10 @@ export default async function CategoriesPage({
   searchParams: { [k: string]: string | string[] | undefined };
 }) {
   const { selected } = await getSelectedOrg();
+  await requireOrgRoleAccess(
+    selected?.id ?? null,
+    settingsShowsFundsCategoriesLinks
+  );
   if (!selected)
     return (
       <main className="py-10">

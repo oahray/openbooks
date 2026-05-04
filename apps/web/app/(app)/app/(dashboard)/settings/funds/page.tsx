@@ -6,6 +6,8 @@ import { ConfirmArchive } from "@/components/common/ConfirmArchive";
 import { ArchiveToggle } from "@/components/common/ArchiveToggle";
 import { RestoreButton } from "@/components/common/RestoreButton";
 import { EditFundDialog } from "@/components/funds/EditFundDialog";
+import { requireOrgRoleAccess } from "@/lib/require-page-access";
+import { settingsShowsFundsCategoriesLinks } from "@/lib/nav-access";
 
 export default async function FundsPage({
   searchParams,
@@ -13,6 +15,10 @@ export default async function FundsPage({
   searchParams: { [k: string]: string | string[] | undefined };
 }) {
   const { selected } = await getSelectedOrg();
+  await requireOrgRoleAccess(
+    selected?.id ?? null,
+    settingsShowsFundsCategoriesLinks
+  );
   if (!selected)
     return (
       <main className="py-10">
