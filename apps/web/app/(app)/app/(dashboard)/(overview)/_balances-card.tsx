@@ -2,6 +2,7 @@ import { supabaseServerRSC } from "@/lib/supabase/server-rsc";
 import { money } from "@/lib/money";
 import { Org } from "@/lib/types";
 import Link from "next/link";
+import { DataError } from "@/components/common/DataError";
 
 export async function BalancesByFundCard({ org }: { org: Org | null }) {
   if (!org) return null;
@@ -19,17 +20,25 @@ export async function BalancesByFundCard({ org }: { org: Org | null }) {
     .eq("status", "approved")
     .gte("created_at", since.toISOString());
 
-  const { data: funds } = await supa
+  const { data: funds, error: fundsError } = await supa
     .from("funds")
     .select("id, name")
     .eq("org_id", org.id)
     .is("archived_at", null);
-  const { data: cats } = await supa
+  const { data: cats, error: catsError } = await supa
     .from("categories")
     .select("id, type")
     .eq("org_id", org.id);
 
-  if (error) return null;
+  if (error || fundsError || catsError) {
+    console.error(error ?? fundsError ?? catsError);
+    return (
+      <DataError
+        title="We couldn't load balances."
+        message="The overview is still available, but balances could not be calculated."
+      />
+    );
+  }
   const catType = new Map(
     (cats ?? []).map((c) => [c.id, c.type as "income" | "expense"])
   );

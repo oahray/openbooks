@@ -9,6 +9,7 @@ import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { MobileHeaderMenu } from "@/components/layout/MobileHeaderMenu";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { OBLogo } from "@/components/common/Logo";
+import { DataError } from "@/components/common/DataError";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
@@ -56,6 +57,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </header>
       <main className="flex-1 pt-20 md:pt-0 pb-24 md:pb-6">
         <div className="mx-auto max-w-7xl px-3 sm:px-4 py-4 md:py-6">
+          {error && (
+            <div className="mb-4">
+              <DataError
+                title="We couldn't load your navigation."
+                message="Your organizations may be unavailable until the connection or database issue is resolved."
+              />
+            </div>
+          )}
           <SessionProvider user={userSnapshot}>{children}</SessionProvider>
         </div>
       </main>

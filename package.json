@@ -21,5 +21,10 @@
 	},
 	"devDependencies": {
 		"@types/node": "^20.19.15"
+	},
+	"pnpm": {
+		"overrides": {
+			"postcss": "^8.5.14"
+		}
 	}
 }

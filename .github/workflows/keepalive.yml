@@ -1,8 +1,9 @@
 # Ping deployed app(s) so Supabase (free tier) does not pause from inactivity.
 #
 # Secrets:
-#   APP_BASE_URL         - Production URL (required if no staging), e.g. https://your-app.vercel.app/api/keepalive
+#   APP_BASE_URL         - Production app URL (required if no staging), e.g. https://your-app.vercel.app
 #   STAGING_APP_BASE_URL - Staging URL (optional)
+#   KEEPALIVE_SECRET    - Optional shared secret sent as a Bearer token
 
 name: Keepalive
 
@@ -20,6 +21,7 @@ jobs:
         env:
           PROD_BASE: ${{ secrets.APP_BASE_URL }}
           STAGING_BASE: ${{ secrets.STAGING_APP_BASE_URL }}
+          KEEPALIVE_SECRET: ${{ secrets.KEEPALIVE_SECRET }}
         run: |
           if [ -z "$PROD_BASE" ] && [ -z "$STAGING_BASE" ]; then
             echo "Set at least one secret: APP_BASE_URL (prod) and/or STAGING_APP_BASE_URL (staging)"
@@ -27,7 +29,11 @@ jobs:
           fi
           failed=0
           ping_url() {
-            curl -sf --max-time 30 "$1"
+            if [ -n "$KEEPALIVE_SECRET" ]; then
+              curl -sf --max-time 30 -H "Authorization: Bearer $KEEPALIVE_SECRET" "$1"
+            else
+              curl -sf --max-time 30 "$1"
+            fi
           }
           # Supabase free-tier can be sensitive to "inactivity". We send multiple pings per day.
           for i in 1 2 3 4 5; do

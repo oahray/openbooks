@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ActivityEvent, Fund, Category } from "@/lib/types";
 import { BalancesByFundCard } from "./(overview)/_balances-card";
 import { redirect } from "next/navigation";
+import { DataError } from "@/components/common/DataError";
 
 export default async function DashboardPage() {
   const supabase = supabaseServerRSC();
@@ -16,7 +17,18 @@ export default async function DashboardPage() {
 
   if (!user) { redirect("/auth") }
 
-  const { orgs, selected } = await getSelectedOrg();
+  const { orgs, selected, orgsLoadError } = await getSelectedOrg();
+
+  if (orgsLoadError) {
+    return (
+      <main className="mx-auto max-w-3xl py-8">
+        <DataError
+          title="We couldn't load your organizations."
+          message="Check your connection and Supabase configuration, then refresh the page."
+        />
+      </main>
+    );
+  }
 
   // No orgs yet → empty state + create org dialog
   if (orgs.length === 0) {
@@ -96,7 +108,7 @@ export default async function DashboardPage() {
         </div>
       </header>
 
-      {/* Overview cards — wire these to real queries next */}
+      {/* Overview cards - wire these to real queries next */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <BalancesByFundCard org={selected} />
         <div className="rounded-xl border p-4">
@@ -112,7 +124,7 @@ export default async function DashboardPage() {
               {events.map((e) => (
                 <li key={e.id} className="text-sm">
                   <span className="font-medium">{capitalize(e.action)}</span>
-                  {" — "}
+                  {" - "}
                   <span className="text-muted-foreground">
                     {summarize(e as ActivityEvent)}
                   </span>

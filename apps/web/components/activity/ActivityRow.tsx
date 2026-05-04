@@ -90,7 +90,7 @@ export function ActivityRow({ e }: { e: ActivityEvent }) {
             <>
               <span className="font-medium">{capitalize(e.action) || "Event"}</span>
               {summary && (
-                <span className="text-muted-foreground"> — {summary}</span>
+                <span className="text-muted-foreground"> - {summary}</span>
               )}
             </>
           )}

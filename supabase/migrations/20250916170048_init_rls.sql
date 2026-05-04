@@ -1,4 +1,4 @@
--- OpenBooks — Initial Supabase Migration (P0)
+-- OpenBooks - Initial Supabase Migration (P0)
 -- Includes: tables and indexes.
 
 -- Extensions

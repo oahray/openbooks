@@ -9,6 +9,7 @@ import { PaginationControls } from "@/components/common/PaginationControl";
 import { money } from "@/lib/money";
 import Link from "next/link";
 import { Paperclip } from "lucide-react";
+import { DataError } from "@/components/common/DataError";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,18 @@ export default async function TransactionsPage({
 }: {
   searchParams: { [k: string]: string | string[] | undefined };
 }) {
-  const { selected } = await getSelectedOrg();
+  const { selected, orgsLoadError } = await getSelectedOrg();
+  if (orgsLoadError) {
+    return (
+      <main className="py-10">
+        <DataError
+          title="We couldn't load your organization."
+          message="Transactions are unavailable until the organization query succeeds."
+        />
+      </main>
+    );
+  }
+
   if (!selected) {
     return (
       <main className="py-10">
@@ -31,7 +43,10 @@ export default async function TransactionsPage({
   const supabase = supabaseServerRSC();
 
   // Fetch reference data (active only)
-  const [{ data: funds }, { data: categories }] = await Promise.all([
+  const [
+    { data: funds, error: fundsError },
+    { data: categories, error: categoriesError },
+  ] = await Promise.all([
     supabase
       .from("funds")
       .select("id, name")
@@ -85,6 +100,19 @@ export default async function TransactionsPage({
 
   const { data: txsRaw, count, error } = await query;
 
+  if (fundsError || categoriesError || error) {
+    console.error(fundsError ?? categoriesError ?? error);
+    return (
+      <main className="space-y-4 md:space-y-6">
+        <h1 className="text-2xl font-semibold">Transactions</h1>
+        <DataError
+          title="We couldn't load transactions."
+          message="Refresh the page after checking your connection and Supabase access."
+        />
+      </main>
+    );
+  }
+
   // For performance, only load attachment counts for transactions on this page
   const attachmentCounts = new Map<string, number>();
   if (txsRaw && txsRaw.length > 0) {
@@ -100,8 +128,6 @@ export default async function TransactionsPage({
       attachmentCounts.set(r.tx_id, (attachmentCounts.get(r.tx_id) ?? 0) + 1);
     });
   }
-
-  if (error) console.error(error);
 
   const txs = (txsRaw ?? []) as unknown as Transaction[];
 

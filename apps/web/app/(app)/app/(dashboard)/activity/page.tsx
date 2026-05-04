@@ -4,6 +4,7 @@ import { ActivityFilters } from "@/components/activity/ActivityFilters";
 import { ActivityRow } from "@/components/activity/ActivityRow";
 import { PaginationControls } from "@/components/common/PaginationControl";
 import { ActivityEvent } from "@/lib/types";
+import { DataError } from "@/components/common/DataError";
 
 export const dynamic = "force-dynamic"; // always reflect latest events
 
@@ -16,7 +17,18 @@ export default async function ActivityPage({
     from?: string | string[];
     to?: string | string[];
   };
-  const { selected } = await getSelectedOrg();
+  const { selected, orgsLoadError } = await getSelectedOrg();
+  if (orgsLoadError) {
+    return (
+      <main className="py-10">
+        <DataError
+          title="We couldn't load your organization."
+          message="Activity is unavailable until the organization query succeeds."
+        />
+      </main>
+    );
+  }
+
   if (!selected) {
     return (
       <main className="py-10">
@@ -66,7 +78,27 @@ export default async function ActivityPage({
     query = query.or(`action.ilike.%${q}%,entity_type.ilike.%${q}%`);
   }
 
-  const { data, count } = await query;
+  const { data, count, error } = await query;
+
+  if (error) {
+    console.error(error);
+    return (
+      <main className="mx-auto max-w-5xl py-4 space-y-6">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold">Activity</h1>
+          <p className="text-xs text-muted-foreground">
+            Showing recent activity{!sp.from && !sp.to ? " (last 30 days)" : ""}.
+          </p>
+        </div>
+        <ActivityFilters />
+        <DataError
+          title="We couldn't load activity."
+          message="Refresh the page after checking your connection and Supabase access."
+        />
+      </main>
+    );
+  }
+
   const events = (data ?? []) as unknown as ActivityEvent[];
 
   const totalPages = Math.ceil((count ?? 0) / limit);
