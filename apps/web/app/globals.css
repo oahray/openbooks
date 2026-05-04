@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/*
+  Stitch YAML tokens + type scale:
+  v/.temp/stitch_design_system_implementation/openbooks_design_system/DESIGN.md
+*/
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -8,7 +13,13 @@
   --color-brand-muted: var(--brand-muted);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-surface: var(--surface);
+  --color-surface-container: var(--surface-container);
+  --color-subtle-surface: var(--subtle-surface);
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-manrope);
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -46,42 +57,51 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  /* Brand (theme-overridable; default OpenBooks emerald) */
+  /* Stitch rounded.DEFAULT */
+  --radius: 0.5rem;
+  /* Stitch success + brand accent */
   --brand: oklch(0.63 0.17 166);
   --brand-muted: oklch(0.63 0.17 166 / 0.12);
   --brand-ring: oklch(0.63 0.17 166 / 0.35);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  /* Named surfaces (YAML) — use bg-surface / bg-subtle-surface etc. when needed */
+  --surface: #fcf8fa;
+  --surface-container: #f0edef;
+  --subtle-surface: #f8fafc;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --container-max: 1200px;
+  /* shadcn semantic ↔ Stitch: background, text-primary, border, muted */
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #000000;
+  --primary-foreground: #ffffff;
+  --secondary: #f6f3f5;
+  --secondary-foreground: #1b1b1d;
+  --muted: #f6f3f5;
+  --muted-foreground: #64748b;
+  --accent: #f0edef;
+  --accent-foreground: #1b1b1d;
+  --destructive: #ef4444;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #94a3b8;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #000000;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f0edef;
+  --sidebar-accent-foreground: #1b1b1d;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #94a3b8;
 }
 
 .dark {
@@ -127,6 +147,20 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+  }
+  h1 {
+    @apply text-[1.875rem] leading-9 font-bold tracking-[-0.02em];
+  }
+  h2 {
+    @apply text-2xl leading-8 font-semibold tracking-[-0.01em];
+  }
+  h3 {
+    @apply text-xl leading-7 font-semibold;
   }
 }
 @layer utilities {

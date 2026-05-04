@@ -44,9 +44,9 @@ export function EarlyAccessForm() {
 
   if (status === "success") {
     return (
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 px-6 py-5 text-center">
-        <p className="text-emerald-800 font-medium">{message}</p>
-        <p className="mt-1 text-sm text-emerald-700/90">
+      <div className="rounded-xl border border-border bg-muted px-6 py-5 text-center">
+        <p className="font-medium text-foreground">{message}</p>
+        <p className="mt-1 text-sm text-muted-foreground">
           No spam. We&apos;ll only email you when OpenBooks is ready for you.
         </p>
       </div>
@@ -74,12 +74,12 @@ export function EarlyAccessForm() {
             onChange={(e) => setEmail(e.target.value)}
             required
             disabled={status === "loading"}
-            className="h-11 w-full min-w-0 rounded-xl border-slate-300 bg-white sm:w-72"
+            className="h-11 w-full min-w-0 rounded-lg sm:w-72"
           />
           <Button
             type="submit"
             disabled={status === "loading"}
-            className="h-11 shrink-0 rounded-xl bg-emerald-700 px-6 font-semibold text-white hover:bg-emerald-800"
+            className="h-11 shrink-0 rounded-lg px-6 font-semibold"
           >
             {status === "loading" ? "Joining…" : "Join early access"}
           </Button>
@@ -94,7 +94,7 @@ export function EarlyAccessForm() {
           </div>
         )}
         {status === "error" && message && (
-          <p className="text-center text-sm text-red-600" role="alert">
+          <p className="text-center text-sm text-destructive" role="alert">
             {message}
           </p>
         )}

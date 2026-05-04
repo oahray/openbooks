@@ -1,17 +1,22 @@
 import React from "react";
 import Link from "next/link";
 import {
-  AiOutlineShareAlt,
-  AiOutlineEye,
-  AiOutlineTeam,
-  AiOutlineSafety,
-} from "react-icons/ai";
-import { OBLogo } from "@/components/common/Logo";
+  ClipboardCheck,
+  FileText,
+  FileSpreadsheet,
+  Landmark,
+  Paperclip,
+  Receipt,
+  TrendingUp,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { EarlyAccessForm } from "@/components/landing/EarlyAccessForm";
 
 export const dynamic = "force-static";
 export const revalidate = false;
+
+const REPO_HREF = "https://github.com/oahray/openbooks";
+const LICENSE_HREF = `${REPO_HREF}/blob/main/LICENSE`;
+const SECURITY_HREF = `${REPO_HREF}/blob/main/SECURITY.md`;
 
 function Container({
   children,
@@ -19,466 +24,587 @@ function Container({
 }: React.PropsWithChildren<{ className?: string }>) {
   return (
     <div
-      className={`mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 ${className}`}
+      className={`mx-auto w-full max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8 ${className}`}
     >
       {children}
     </div>
   );
 }
 
-function PrimaryButton({
-  children,
-  href = "#how-it-works",
-}: React.PropsWithChildren<{ href?: string }>) {
+function MarketingLogo() {
   return (
-    <Link
-      href={href}
-      className="inline-flex w-auto shrink-0 self-start items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold bg-emerald-700 text-white hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 transition whitespace-nowrap"
-    >
-      {children}
-      <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
+    <Link href="/" className="flex items-center gap-2 text-foreground">
+      <svg
+        className="size-5"
+        fill="none"
+        viewBox="0 0 48 48"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden
+      >
         <path
-          d="M5 12h14M13 5l7 7-7 7"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          fill="none"
+          d="M36.7273 44C33.9891 44 31.6043 39.8386 30.3636 33.69C29.123 39.8386 26.7382 44 24 44C21.2618 44 18.877 39.8386 17.6364 33.69C16.3957 39.8386 14.0109 44 11.2727 44C7.25611 44 4 35.0457 4 24C4 12.9543 7.25611 4 11.2727 4C14.0109 4 16.3957 8.16144 17.6364 14.31C18.877 8.16144 21.2618 4 24 4C26.7382 4 29.123 8.16144 30.3636 14.31C31.6043 8.16144 33.9891 4 36.7273 4C40.7439 4 44 12.9543 44 24C44 35.0457 40.7439 44 36.7273 44Z"
+          fill="currentColor"
         />
       </svg>
+      <span className="font-heading text-lg font-bold tracking-[-0.015em]">
+        OpenBooks
+      </span>
     </Link>
   );
 }
 
 function SectionHeading({
-  kicker,
   title,
   subtitle,
-  id,
 }: {
-  kicker?: string;
   title: string;
-  subtitle?: string;
-  id?: string;
+  subtitle: string;
 }) {
   return (
-    <div id={id} className="mb-10 text-center">
-      {kicker && (
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-emerald-700/70">
-          {kicker}
-        </p>
-      )}
-      <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-slate-900">
-        {title}
-      </h2>
-      {subtitle && (
-        <p className="mx-auto mt-3 max-w-2xl text-slate-600">{subtitle}</p>
-      )}
+    <div className="mb-16 text-center">
+      <h2 className="font-heading text-3xl font-bold text-foreground">{title}</h2>
+      <p className="mx-auto mt-4 max-w-2xl text-sm text-muted-foreground">
+        {subtitle}
+      </p>
     </div>
   );
 }
 
-function FeatureCard({
+function DashboardPreview() {
+  return (
+    <div className="relative">
+      <div className="overflow-hidden rounded-xl border border-border bg-white p-4 shadow-2xl">
+        <div className="rounded-lg border border-border bg-subtle-surface p-5">
+          <div className="mb-5 flex items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Financial Summary
+              </p>
+              <p className="mt-1 font-heading text-xl font-bold text-foreground">
+                Community Fund
+              </p>
+            </div>
+            <div className="rounded-lg bg-white px-3 py-2 text-right shadow-sm">
+              <p className="text-xs text-muted-foreground">Balance</p>
+              <p className="font-heading text-lg font-bold">$12,450</p>
+            </div>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="rounded-lg bg-white p-4 shadow-sm">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Monthly trend
+              </p>
+              <div className="mt-6 flex h-24 items-end gap-2" aria-hidden>
+                {[35, 52, 44, 70, 58, 80, 62].map((height, index) => (
+                  <div
+                    key={index}
+                    className="flex-1 rounded-t bg-brand/35"
+                    style={{ height: `${height}%` }}
+                  />
+                ))}
+              </div>
+            </div>
+            <div className="rounded-lg bg-white p-4 shadow-sm">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Categories
+              </p>
+              <div className="mt-5 space-y-3">
+                {[
+                  ["Events", "70%"],
+                  ["Maintenance", "48%"],
+                  ["Grants", "62%"],
+                ].map(([label, width]) => (
+                  <div key={label}>
+                    <div className="mb-1 flex justify-between text-xs">
+                      <span className="text-muted-foreground">{label}</span>
+                      <span className="font-medium text-foreground">{width}</span>
+                    </div>
+                    <div className="h-2 rounded-full bg-muted">
+                      <div
+                        className="h-2 rounded-full bg-brand/50"
+                        style={{ width }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 overflow-hidden rounded-lg border border-border bg-white">
+            <div className="grid grid-cols-[1fr_auto] border-b border-border px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <span>Recent transaction</span>
+              <span>Status</span>
+            </div>
+            {[
+              ["Venue deposit", "Approved"],
+              ["Catering invoice", "Review"],
+            ].map(([name, status]) => (
+              <div
+                key={name}
+                className="grid grid-cols-[1fr_auto] items-center px-4 py-3 text-sm"
+              >
+                <span className="font-medium text-foreground">{name}</span>
+                <span className="rounded-full bg-brand/10 px-2 py-1 text-xs font-semibold text-brand">
+                  {status}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="absolute -bottom-6 -left-6 hidden rounded-lg border border-border bg-white p-4 shadow-xl md:block">
+        <div className="flex items-center gap-3">
+          <div className="rounded-full bg-success/10 p-2 text-success">
+            <ClipboardCheck className="size-5" aria-hidden />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-foreground">Audit trail enabled</p>
+            <p className="text-xs text-muted-foreground">
+              Changes stay traceable
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StepCard({
+  number,
   title,
   children,
-  icon,
 }: {
+  number: number;
   title: string;
   children: React.ReactNode;
-  icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">
-      <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-800 ring-1 ring-emerald-600/20">
-        {icon}
+    <div className="flex flex-col gap-4 rounded-lg border border-border bg-white p-6 transition-shadow hover:shadow-md">
+      <div className="flex size-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+        {number}
       </div>
-      <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-      <p className="mt-2 text-slate-600 text-sm leading-relaxed">{children}</p>
+      <h3 className="font-heading text-xl font-bold text-foreground">{title}</h3>
+      <p className="text-sm leading-relaxed text-muted-foreground">{children}</p>
     </div>
   );
 }
 
-function HeroArt() {
+function ReportCard({
+  icon,
+  title,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div aria-hidden className="pointer-events-none ob-fade-in">
-      <svg
-        viewBox="0 0 400 400"
-        className="mx-auto h-[30rem] w-[30rem] opacity-90 ob-animate-float"
-      >
-        <defs>
-          <radialGradient id="ob-grad" cx="50%" cy="40%" r="60%">
-            <stop offset="0%" stopColor="#10b981" stopOpacity="0.18" />
-            <stop offset="60%" stopColor="#10b981" stopOpacity="0.10" />
-            <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id="ob-line" x1="0" x2="1">
-            <stop offset="0%" stopColor="#10b981" stopOpacity="0.7" />
-            <stop offset="100%" stopColor="#10b981" stopOpacity="0.15" />
-          </linearGradient>
-        </defs>
-
-        {/* Soft background blob */}
-        <circle cx="190" cy="170" r="145" fill="url(#ob-grad)" />
-
-        {/* Open book motif (OpenBooks) */}
-        <g transform="translate(70,100)">
-          <g
-            className="ob-sway"
-            style={{ animationDelay: "0.5s", animationDuration: "15s" }}
-          >
-            {/* left page */}
-            <path
-              d="M10 15c18-8 44-8 60 0v88c-16-8-42-8-60 0z"
-              fill="#10b9810f"
-              stroke="#059669"
-              strokeWidth="1.5"
-            />
-            {/* ledger lines (left) */}
-            {Array.from({ length: 6 }).map((_, i) => (
-              <line
-                key={i}
-                x1={18}
-                y1={30 + i * 12}
-                x2={58}
-                y2={30 + i * 12}
-                stroke="url(#ob-line)"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            ))}
-          </g>
-          <g
-            className="ob-sway"
-            style={{ animationDelay: "0.5s", animationDuration: "15s" }}
-          >
-            {/* right page */}
-            <path
-              d="M70 15c18-8 44-8 60 0v88c-16-8-42-8-60 0z"
-              fill="#10b9810f"
-              stroke="#059669"
-              strokeWidth="1.5"
-            />
-            {/* ledger lines (right) */}
-            {Array.from({ length: 6 }).map((_, i) => (
-              <line
-                key={`r-${i}`}
-                x1={82}
-                y1={30 + i * 12}
-                x2={122}
-                y2={30 + i * 12}
-                stroke="url(#ob-line)"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            ))}
-          </g>
-        </g>
-
-        {/* Magnifying glass (search/clarity) */}
-        <g
-          transform="translate(140,120) scale(1.05)"
-          className=""
-          style={{ animationDelay: "0.8s", animationDuration: "12s" }}
-        >
-          {/* lens */}
-          <circle
-            cx="40"
-            cy="40"
-            r="34"
-            fill="#ecfdf5"
-            stroke="#059669"
-            strokeWidth="2"
-          />
-          <circle
-            cx="40"
-            cy="40"
-            r="26"
-            fill="none"
-            stroke="#10b981"
-            strokeWidth="2"
-            opacity="0.5"
-          />
-          <path
-            d="M26 36c8-8 20-8 28 0"
-            stroke="#10b981"
-            strokeWidth="1.4"
-            fill="none"
-            opacity="0.35"
-          />
-          {/*  highlight */}
-          <path
-            d="M49 22c-6-3-14-1-18 4"
-            stroke="#34d399"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          {/*  handle */}
-          <g transform="translate(67,67) rotate(55)">
-            <rect
-              x="0"
-              y="0"
-              width="36"
-              height="12"
-              rx="4"
-              fill="#10b981"
-              opacity="0.85"
-            />
-          </g>
-        </g>
-
-        {/* dotted field for depth */}
-        {Array.from({ length: 36 }).map((_, i) => {
-          const x = 40 + (i % 12) * 24;
-          const y = 24 + Math.floor(i / 12) * 24;
-          const o = 0.15 + (i % 6) * 0.07;
-          return (
-            <circle key={i} cx={x} cy={y} r="2" fill="#10b981" opacity={o} />
-          );
-        })}
-      </svg>
+    <div className="rounded-lg border border-border p-8">
+      <div className="mb-4 flex justify-center text-primary">{icon}</div>
+      <h4 className="mb-2 font-heading text-lg font-bold">{title}</h4>
+      <p className="text-sm text-muted-foreground">{children}</p>
     </div>
   );
 }
 
 export default function Page() {
   return (
-    <main className="min-h-screen bg-white text-slate-900">
-      {/* Top Nav */}
-      <header className="sticky top-0 z-40 w-full border-b border-slate-200/50 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
-        <Container className="flex h-14 sm:h-16 items-center justify-between">
-          <OBLogo href="/" />
-          <nav aria-label="primary" className="flex items-center gap-4 text-sm sm:gap-6">
-            <Link
-              href="#how-it-works"
-              className="hidden text-slate-600 hover:text-slate-900 sm:inline"
-            >
-              How it works
+    <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-white text-foreground">
+      <header className="mx-auto flex w-full max-w-[1200px] items-center justify-between whitespace-nowrap border-b border-border px-8 py-4 md:px-20">
+        <MarketingLogo />
+        <nav className="hidden flex-1 justify-center gap-8 md:flex" aria-label="Primary">
+          <Link
+            className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+            href="#features"
+          >
+            Features
+          </Link>
+          <Link
+            className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+            href="#how-it-works"
+          >
+            How it Works
+          </Link>
+          <Link
+            className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+            href="#roles"
+          >
+            Roles
+          </Link>
+          <Link
+            className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+            href="#start"
+          >
+            Pricing
+          </Link>
+        </nav>
+        <div className="flex gap-3">
+          <Button asChild className="h-10 rounded-lg px-4 font-bold">
+            <Link href="/auth" prefetch>
+              Get started
             </Link>
-            <Link
-              href="#why-openbooks"
-              className="hidden text-slate-600 hover:text-slate-900 sm:inline"
-            >
-              Why OpenBooks
+          </Button>
+          <Button
+            asChild
+            variant="secondary"
+            className="hidden h-10 rounded-lg px-4 font-bold sm:inline-flex"
+          >
+            <Link href="/auth" prefetch>
+              Sign in
             </Link>
-            <Link
-              href="#join"
-              className="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-            >
-              Join
-            </Link>
-            <Link
-              href="/auth"
-              prefetch
-              className="rounded-lg px-3 py-2 font-medium text-emerald-800 hover:bg-emerald-50 hover:text-emerald-900"
-            >
-              Log in
-            </Link>
-          </nav>
-        </Container>
+          </Button>
+        </div>
       </header>
 
-      {/* Hero */}
-      <section className="relative overflow-visible">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(80%_50%_at_50%_-10%,#10b9810f,transparent)]" />
-        <Container className="py-16 sm:py-24 md:py-28">
-          <div className="grid gap-10 md:grid-cols-2 md:items-center">
-            <div className="order-2 md:order-1">
-              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700/80">
-                Early access
-              </p>
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl md:text-5xl">
-                Finances made open, for the communities that care.
-              </h1>
-              <p className="mt-4 max-w-xl text-lg text-slate-600">
-                OpenBooks helps groups, estates, and cooperatives stay transparent and accountable together. Track funds, share updates, and build trust with everyone who contributes.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <PrimaryButton href="#join">Join early access</PrimaryButton>
-                <Link href="#how-it-works">
-                  <Button variant="outline" className="rounded-xl">
-                    See how it works
-                  </Button>
-                </Link>
+      <main className="flex-1">
+        <section className="mx-auto max-w-[1200px] px-8 py-16 md:px-20 md:py-24">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
+            <div className="flex flex-col gap-8">
+              <div className="space-y-4">
+                <h1 className="font-heading text-4xl font-extrabold leading-tight tracking-tight text-foreground md:text-5xl lg:text-6xl">
+                  Community budget tracking for transparent organizations
+                </h1>
+                <p className="max-w-xl text-lg font-normal leading-relaxed text-muted-foreground md:text-xl">
+                  OpenBooks helps clubs, fundraisers, and co-ops manage funds
+                  with role-based access, receipt tracking, and full audit trails.
+                </p>
               </div>
-              <p className="mt-6 text-sm text-slate-500">
-                Already have access?{" "}
-                <Link href="/auth" prefetch className="font-medium text-emerald-800 hover:text-emerald-900 underline-offset-4 hover:underline">
-                  Log in
-                </Link>
-              </p>
+              <div className="flex flex-wrap gap-4">
+                <Button asChild className="h-12 min-w-[140px] rounded-lg px-6 text-base font-bold transition-all hover:-translate-y-0.5 hover:shadow-lg">
+                  <Link href="/auth" prefetch>
+                    Get started
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="h-12 min-w-[140px] rounded-lg px-6 text-base font-bold"
+                >
+                  <Link href="#how-it-works">Product Tour</Link>
+                </Button>
+              </div>
+              <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                <div className="flex -space-x-2" aria-hidden>
+                  <div className="size-8 rounded-full border-2 border-white bg-slate-200" />
+                  <div className="size-8 rounded-full border-2 border-white bg-slate-300" />
+                  <div className="size-8 rounded-full border-2 border-white bg-slate-400" />
+                </div>
+                <span>Open source, community-run, and built for local groups</span>
+              </div>
             </div>
-            <div className="order-1 md:order-2 hidden md:block">
-              <HeroArt />
-            </div>
+
+            <DashboardPreview />
           </div>
-        </Container>
-      </section>
+        </section>
 
-      {/* See How It Works */}
-      <section
-        id="how-it-works"
-        className="relative border-t border-slate-200/70 bg-gradient-to-b from-emerald-50/40 to-transparent"
-      >
-        <Container className="py-14 sm:py-20">
-          <SectionHeading
-            kicker="How it works"
-            title="Collect, track, share"
-            subtitle="Three simple steps to transparent community finances."
-          />
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {/* Collect */}
-            <div className="rounded-2xl bg-white p-6 ring-1 ring-slate-200">
-              <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-800 ring-1 ring-emerald-600/20">
-                <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
-                  <path
-                    d="M12 3v18m9-9H3"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </div>
-              <h3 className="text-base font-semibold">Collect together</h3>
-              <p className="mt-2 text-sm text-slate-600">
-                Members add funds or record contributions.
-              </p>
-              <div className="mt-5 rounded-xl border border-slate-200 p-4">
-                <div className="mb-2 h-3 w-24 rounded bg-slate-200" />
-                <div className="h-10 rounded-lg bg-slate-100" />
-              </div>
+        <section
+          id="how-it-works"
+          className="border-y border-border bg-subtle-surface py-20"
+        >
+          <Container>
+            <SectionHeading
+              title="How it works"
+              subtitle="From setup to audit, OpenBooks streamlines every step of your financial journey."
+            />
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+              <StepCard number={1} title="Create org">
+                Sign up and name your community. Invite founding members and set
+                your local currency.
+              </StepCard>
+              <StepCard number={2} title="Setup funds">
+                Define where money flows. Create categories like Events,
+                Maintenance, or Grants.
+              </StepCard>
+              <StepCard number={3} title="Record transactions">
+                Log every income and expense. Link entries to funds and
+                categories for clear reporting.
+              </StepCard>
+              <StepCard number={4} title="Attach receipts">
+                Upload proof for line items. Keep PDF, PNG, and JPG attachments
+                near the transaction.
+              </StepCard>
+              <StepCard number={5} title="Review/approve">
+                Admins and treasurers verify entries before they become approved
+                records.
+              </StepCard>
+              <StepCard number={6} title="Reports/export">
+                Generate summaries and CSV exports for meetings, reviews, and
+                bookkeeping.
+              </StepCard>
             </div>
+          </Container>
+        </section>
 
-            {/* Track */}
-            <div className="rounded-2xl bg-white p-6 ring-1 ring-slate-200">
-              <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-800 ring-1 ring-emerald-600/20">
-                <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
-                  <path
-                    d="M4 6h16M4 12h16M4 18h16"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </div>
-              <h3 className="text-base font-semibold">Track simply</h3>
-              <p className="mt-2 text-sm text-slate-600">
-                Each expense, receipt, and update is visible to those who need
-                it.
-              </p>
-              <div className="mt-5 space-y-2">
-                {[0, 1, 2].map((i) => (
-                  <div
-                    key={i}
-                    className="flex items-center gap-3 rounded-lg border border-slate-200 p-3"
-                  >
-                    <span className="inline-block h-6 w-6 rounded bg-slate-100" />
-                    <div className="h-3 w-40 rounded bg-slate-200" />
+        <section id="roles" className="py-20">
+          <Container>
+            <SectionHeading
+              title="Roles & Permissions"
+              subtitle="Control who sees what with granular role-based access control built for organizational safety."
+            />
+            <div className="overflow-x-auto rounded-xl border border-border">
+              <table className="w-full border-collapse bg-white text-left">
+                <thead className="border-b border-border bg-secondary">
+                  <tr>
+                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-foreground">
+                      Role
+                    </th>
+                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-foreground">
+                      Visibility
+                    </th>
+                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-foreground">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {[
+                    ["Owner", "Full account visibility", "Manage org settings, members, and all admin actions"],
+                    ["Admin", "Full financial visibility", "Manage users, approve entries, edit settings"],
+                    ["Treasurer", "Financial details + receipts", "Record transactions, upload receipts, export CSV"],
+                    ["Auditor", "Read-only financial history", "View receipts and export audit logs"],
+                    ["Member", "High-level balance summaries", "View permitted summaries and transaction lists"],
+                  ].map(([role, visibility, actions]) => (
+                    <tr key={role}>
+                      <td className="px-6 py-4">
+                        <span className="font-bold text-foreground">{role}</span>
+                      </td>
+                      <td className="px-6 py-4 text-sm text-muted-foreground">
+                        {visibility}
+                      </td>
+                      <td className="px-6 py-4 text-sm text-muted-foreground">
+                        {actions}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Container>
+        </section>
+
+        <section id="features" className="bg-primary py-20 text-primary-foreground">
+          <Container>
+            <div className="grid grid-cols-1 items-center gap-16 md:grid-cols-2">
+              <div>
+                <h2 className="mb-6 font-heading text-3xl font-bold">
+                  Built for Radical Transparency
+                </h2>
+                <div className="space-y-8">
+                  <div className="flex gap-4">
+                    <div className="mt-1">
+                      <Receipt className="size-6" aria-hidden />
+                    </div>
+                    <div>
+                      <h4 className="mb-2 font-heading text-xl font-bold">
+                        Receipts + Audit Trail
+                      </h4>
+                      <p className="text-sm leading-relaxed text-primary-foreground/70">
+                        Keep evidence next to transactions. The audit trail shows
+                        what changed, who changed it, and when.
+                      </p>
+                    </div>
                   </div>
-                ))}
+                  <div className="flex gap-4">
+                    <div className="mt-1">
+                      <FileText className="size-6" aria-hidden />
+                    </div>
+                    <div>
+                      <h4 className="mb-2 font-heading text-xl font-bold">
+                        Public Summary Page
+                      </h4>
+                      <p className="text-sm leading-relaxed text-primary-foreground/70">
+                        Optionally publish a read-only summary of balances and
+                        totals while keeping sensitive line-item details private.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-white/10 bg-white/5 p-8 backdrop-blur-sm">
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                    <span className="text-sm font-medium">Community Fund</span>
+                    <span className="text-lg font-bold">$12,450.00</span>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="rounded border border-white/10 bg-white/5 p-3">
+                      <div className="mb-1 flex justify-between text-xs">
+                        <span className="font-bold uppercase tracking-widest opacity-60">
+                          Transaction ID #4829
+                        </span>
+                        <span className="font-bold text-success">Verified</span>
+                      </div>
+                      <p className="text-sm font-medium">Domain Renewal</p>
+                      <div className="mt-2 flex items-center gap-2">
+                        <Paperclip className="size-4" aria-hidden />
+                        <span className="text-xs opacity-60">invoice_4829.pdf</span>
+                      </div>
+                    </div>
+                    <div className="rounded border border-white/10 bg-white/5 p-3">
+                      <div className="mb-1 flex justify-between text-xs">
+                        <span className="font-bold uppercase tracking-widest opacity-60">
+                          Transaction ID #4830
+                        </span>
+                        <span className="font-bold text-warning">Pending</span>
+                      </div>
+                      <p className="text-sm font-medium">Catering for Annual Meetup</p>
+                      <div className="mt-2 flex items-center gap-2">
+                        <ClipboardCheck className="size-4" aria-hidden />
+                        <span className="text-xs opacity-60">
+                          Waiting for treasurer approval
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
+          </Container>
+        </section>
 
-            {/* Share */}
-            <div className="rounded-2xl bg-white p-6 ring-1 ring-slate-200">
-              <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-800 ring-1 ring-emerald-600/20">
-                <AiOutlineShareAlt />
-              </div>
-              <h3 className="text-base font-semibold">Share openly</h3>
-              <p className="mt-2 text-sm text-slate-600">
-                Create a public link that lets anyone see summarized reports.
+        <section className="bg-white py-20">
+          <Container className="text-center">
+            <h2 className="mb-4 font-heading text-3xl font-bold text-foreground">
+              Deep Reporting, Zero Friction
+            </h2>
+            <p className="mx-auto mb-12 max-w-2xl text-sm text-muted-foreground">
+              Understand your organization&apos;s health with balances, trends,
+              and exports.
+            </p>
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+              <ReportCard
+                icon={<Landmark className="size-10" aria-hidden />}
+                title="Real-time Balances"
+              >
+                Track fund calculations across categories and accounts.
+              </ReportCard>
+              <ReportCard
+                icon={<TrendingUp className="size-10" aria-hidden />}
+                title="Spending Trends"
+              >
+                Visualize monthly activity to help plan for what comes next.
+              </ReportCard>
+              <ReportCard
+                icon={<FileSpreadsheet className="size-10" aria-hidden />}
+                title="One-Click Exports"
+              >
+                Download complete histories as CSV for meetings or review.
+              </ReportCard>
+            </div>
+          </Container>
+        </section>
+
+        <section id="start" className="px-8 pb-24 pt-12">
+          <div className="mx-auto max-w-[1000px] rounded-2xl border border-border bg-subtle-surface p-12 text-center">
+            <h2 className="mb-6 font-heading text-4xl font-extrabold text-foreground">
+              Ready to bring transparency to your community?
+            </h2>
+            <p className="mb-8 text-lg text-muted-foreground">
+              Start with a simple, auditable record for your organization.
+            </p>
+            <div className="flex flex-wrap justify-center gap-4">
+              <Button asChild className="h-auto rounded-lg px-8 py-4 text-lg font-bold">
+                <Link href="/auth" prefetch>
+                  Start
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="h-auto rounded-lg bg-white px-8 py-4 text-lg font-bold"
+              >
+                <Link href="#how-it-works">Product Tour</Link>
+              </Button>
+            </div>
+            <p className="mt-4 text-xs text-muted-foreground">
+              Product Tour is a self-guided visual walkthrough of the platform.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-border bg-white py-12">
+        <Container>
+          <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
+            <div className="space-y-4">
+              <MarketingLogo />
+              <p className="max-w-xs text-sm text-muted-foreground">
+                Building trust through transparent community financial
+                management. Open-source and secure.
               </p>
-              <div className="mt-5 rounded-xl border border-slate-200 p-4">
-                <div className="mb-3 flex items-end gap-2">
-                  <div className="h-12 w-12 rounded bg-slate-100" />
-                  <div className="h-6 w-20 rounded bg-slate-200" />
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="h-2 w-24 rounded bg-slate-200" />
-                  <div className="h-2 w-10 rounded bg-slate-200" />
-                </div>
+            </div>
+            <div className="flex flex-wrap gap-x-12 gap-y-6">
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                  Open Source
+                </p>
+                <ul className="space-y-1 text-sm">
+                  <li>
+                    <a
+                      className="transition-colors hover:text-primary"
+                      href={REPO_HREF}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      GitHub Repository
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      className="transition-colors hover:text-primary"
+                      href={LICENSE_HREF}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      MIT License
+                    </a>
+                  </li>
+                </ul>
+              </div>
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                  Legal
+                </p>
+                <ul className="space-y-1 text-sm">
+                  <li>
+                    <a
+                      className="transition-colors hover:text-primary"
+                      href={SECURITY_HREF}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Security Policy
+                    </a>
+                  </li>
+                </ul>
               </div>
             </div>
           </div>
-        </Container>
-      </section>
-
-      {/* Why OpenBooks */}
-      <section
-        id="why-openbooks"
-        className="relative border-t border-slate-200/70 bg-gradient-to-b from-white to-emerald-50/40"
-      >
-        <Container className="py-16 sm:py-24">
-          <SectionHeading
-            kicker="Why OpenBooks"
-            title="Built for trust and clarity"
-            subtitle="Every community deserves financial transparency."
-          />
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            <FeatureCard title="Built for trust" icon={<AiOutlineSafety />}>
-              Everything stays open and verifiable.
-            </FeatureCard>
-
-            <FeatureCard title="Roles that make sense" icon={<AiOutlineTeam />}>
-              Owners, Treasurers, Auditors, and Members each have the right
-              view.
-            </FeatureCard>
-
-            <FeatureCard
-              title="Audit‑ready"
-              icon={
-                <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
-                  <path
-                    d="M5 5h14v14H5z"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                  />
-                  <path
-                    d="M8 9h8M8 13h5"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                  />
-                  <path
-                    d="M16 16l3 3"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              }
-            >
-              Every action is logged and traceable.
-            </FeatureCard>
-
-            <FeatureCard title="Transparency by design" icon={<AiOutlineEye />}>
-              Public links and clear records encourage accountability.
-            </FeatureCard>
+          <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 text-xs text-muted-foreground md:flex-row">
+            <p>
+              © {new Date().getFullYear()} OpenBooks. Distributed under MIT
+              License.
+            </p>
+            <div className="flex items-center gap-4">
+              <a
+                className="hover:text-primary"
+                href={REPO_HREF}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub
+              </a>
+              <a className="hover:text-primary" href="#features">
+                Built for builders
+              </a>
+            </div>
           </div>
         </Container>
-      </section>
-
-      {/* Join Early Access + Footer */}
-      <section
-        id="join"
-        className="relative border-t border-slate-200/70 bg-gradient-to-b from-emerald-50/50 to-white"
-      >
-        <Container className="py-14 sm:py-20 text-center">
-          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700/80">
-            Get notified
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-            Start your community’s open ledger.
-          </h2>
-          <p className="mx-auto mt-3 max-w-lg text-slate-600">
-            Join the early access list. We’ll email you when OpenBooks is ready for you.
-          </p>
-          <div className="mx-auto mt-8 max-w-md">
-            <EarlyAccessForm />
-          </div>
-          <hr className="mx-auto mt-14 w-full max-w-2xl border-slate-200" />
-          <p className="mt-6 text-xs text-slate-500">© {new Date().getFullYear()} OpenBooks</p>
-        </Container>
-      </section>
-    </main>
+      </footer>
+    </div>
   );
 }
