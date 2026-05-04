@@ -1,5 +1,7 @@
 # OpenBooks
 
+[![CI](https://github.com/oahray/openbooks/actions/workflows/ci.yml/badge.svg)](https://github.com/oahray/openbooks/actions/workflows/ci.yml)
+
 OpenBooks is a community budget tracker for small orgs (small fund-raisers, estates, clubs, co‑operatives). It helps keep finances transparent and accountable with role-based access, multi-currency support, receipts, and optional public pages.
 
 ---
