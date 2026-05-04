@@ -11,6 +11,7 @@ export function TransactionCard({
   categoryTypeColorClass,
   baseCurrency,
   receiptCount,
+  canShowSensitiveFields = true,
 }: {
   tx: Transaction;
   fundName: string;
@@ -18,11 +19,17 @@ export function TransactionCard({
   categoryTypeColorClass: string | null;
   baseCurrency: string | null;
   receiptCount: number;
+  canShowSensitiveFields?: boolean;
 }) {
+  const primaryLabel = canShowSensitiveFields ? tx.memo || "—" : "Visible transaction";
+  const secondaryLabel = canShowSensitiveFields
+    ? [fundName, categoryLabel].join(" • ")
+    : `${fundName} • ${categoryLabel} • Sensitive fields hidden`;
+
   return (
     <Link
       href={`/app/transactions/${tx.id}`}
-      className="block rounded-lg border p-3 md:p-4 space-y-2 hover:bg-muted/50 active:bg-muted/70 transition-colors"
+      className="block space-y-2 rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/50 active:bg-muted/70"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
@@ -32,16 +39,18 @@ export function TransactionCard({
             </span>
             <span
               className={cn(
-                "inline-flex items-center rounded-full border px-2 py-0.5 text-xs capitalize",
-                tx.status === "approved" && "border-green-600 text-green-600"
+                "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold capitalize",
+                tx.status === "approved" && "bg-success/10 text-success",
+                tx.status === "review" && "bg-warning/10 text-warning",
+                tx.status === "draft" && "bg-muted text-muted-foreground"
               )}
             >
               {tx.status}
             </span>
           </div>
-          <div className="mt-1 font-medium truncate">{tx.memo || "—"}</div>
+          <div className="mt-1 truncate font-semibold">{primaryLabel}</div>
           <div className="text-xs text-muted-foreground mt-1">
-            {fundName} • {categoryLabel}
+            {secondaryLabel}
           </div>
         </div>
         <div

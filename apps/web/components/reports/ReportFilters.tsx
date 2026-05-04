@@ -44,34 +44,45 @@ export function ReportFilters({
   const hasActiveFilters = !!sp.get("from") || !!sp.get("to");
 
   return (
-    <FiltersPanel label="Date range">
-      <div className="flex w-full flex-1 flex-wrap items-center gap-2 md:flex-nowrap">
-        <Input
-          id="reports-from"
-          type="date"
-          className="h-9 flex-1 min-w-0 md:w-[140px]"
-          value={from}
-          max={today}
-          onChange={(e) => setFrom(e.target.value)}
-          aria-label="From date"
-        />
-        <span className="text-xs text-muted-foreground shrink-0">to</span>
-        <Input
-          id="reports-to"
-          type="date"
-          className="h-9 flex-1 min-w-0 md:w-[140px]"
-          value={to}
-          max={today}
-          onChange={(e) => setTo(e.target.value)}
-          aria-label="To date"
-        />
+    <FiltersPanel
+      label="Date range"
+      className="border border-border bg-card shadow-sm"
+    >
+      <div className="space-y-1.5 md:col-span-2">
+        <span className="text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+          From — to
+        </span>
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 md:flex-nowrap">
+          <Input
+            id="reports-from"
+            type="date"
+            className="h-10 min-w-0 flex-1 rounded-lg bg-background md:max-w-[180px]"
+            value={from}
+            max={today}
+            onChange={(e) => setFrom(e.target.value)}
+            aria-label="From date"
+          />
+          <span className="shrink-0 text-xs text-muted-foreground">—</span>
+          <Input
+            id="reports-to"
+            type="date"
+            className="h-10 min-w-0 flex-1 rounded-lg bg-background md:max-w-[180px]"
+            value={to}
+            max={today}
+            onChange={(e) => setTo(e.target.value)}
+            aria-label="To date"
+          />
+        </div>
       </div>
-      <div className="flex shrink-0 gap-2">
-        <Button size="sm" onClick={apply}>
+      <div className="flex w-full shrink-0 items-end gap-2 md:w-auto">
+        <Button
+          className="h-10 rounded-lg dark:bg-secondary dark:text-secondary-foreground dark:hover:bg-secondary/80"
+          onClick={apply}
+        >
           Apply
         </Button>
         {hasActiveFilters && (
-          <Button size="sm" variant="outline" onClick={reset}>
+          <Button className="h-10 rounded-lg" variant="outline" onClick={reset}>
             Reset
           </Button>
         )}

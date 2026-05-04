@@ -7,6 +7,12 @@ import { PercentBar } from "@/components/reports/PercentBar";
 import Link from "next/link";
 import dynamicImport from "next/dynamic";
 import { money } from "@/lib/money";
+import { Download } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { DataError } from "@/components/common/DataError";
+import { requireOrgRoleAccess } from "@/lib/require-page-access";
+import { navShowsReports } from "@/lib/nav-access";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +23,7 @@ const NetTrendChartLazy = dynamicImport(
     ),
   {
     loading: () => (
-      <div className="h-48 flex items-center justify-center text-xs text-muted-foreground">
+      <div className="flex h-48 items-center justify-center rounded-lg border border-dashed border-border bg-muted/20 text-xs text-muted-foreground">
         Loading chart…
       </div>
     ),
@@ -42,11 +48,32 @@ function monthEnd(date: Date) {
 export default async function ReportsPage({
   searchParams,
 }: {
-  searchParams: Record<string, string | string[] | undefined>;
+  searchParams: Promise<{ [k: string]: string | string[] | undefined }>;
 }) {
   const pageStart = Date.now();
-  const { selected } = await getSelectedOrg();
-  if (!selected) return null;
+  const { selected, orgsLoadError } = await getSelectedOrg();
+  await requireOrgRoleAccess(selected?.id ?? null, navShowsReports);
+  if (orgsLoadError) {
+    return (
+      <main className="py-10">
+        <DataError
+          title="We couldn't load your organization."
+          message="Reports are unavailable until the organization query succeeds."
+        />
+      </main>
+    );
+  }
+
+  if (!selected) {
+    return (
+      <main className="py-10">
+        <p className="text-sm text-muted-foreground">
+          Select or create an organization first.
+        </p>
+      </main>
+    );
+  }
+
   const supa = supabaseServerRSC();
 
   const sp = await searchParams;
@@ -225,32 +252,44 @@ export default async function ReportsPage({
     );
   }
 
+  const netCents = income - expense;
+
   return (
-    <main className="space-y-4 md:space-y-6">
-      <div className="flex flex-row gap-3 md:flex-row md:items-center md:justify-between">
-        <h1 className="text-2xl font-semibold">Reports</h1>
-        <div className="flex items-center gap-2">
+    <main className="space-y-6 py-2">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
+        <div>
+          <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
+            Reports
+          </h1>
+          <p className="mt-1 text-sm italic text-muted-foreground">
+            Income, expenses, and net over time — approved transactions in base
+            currency.
+          </p>
+        </div>
+        <Button asChild variant="outline" className="rounded-lg shrink-0">
           <Link
             href={`/api/reports/monthly.csv?org_id=${selected.id}&from=${from}&to=${to}`}
-            className="underline text-sm"
+            title="One row per approved transaction in the selected date range (same data regardless of Daily/Weekly/Monthly on the chart)."
           >
-            Download CSV
+            <Download className="size-4" aria-hidden />
+            Transactions CSV
           </Link>
-        </div>
+        </Button>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-3">
         <ReportFilters defaultFrom={from} defaultTo={to} />
-        <p className="text-xs text-muted-foreground">
-          Reporting for <span className="font-medium">{selected.name}</span>{" "}
-          • Base currency:{" "}
-          <span className="font-mono">
-            {selected.base_currency ?? "not set"}
+        <p className="text-sm text-muted-foreground">
+          <span className="font-medium text-foreground">{selected.name}</span>
+          {" · "}
+          Base{" "}
+          <span className="font-mono text-foreground">
+            {selected.base_currency ?? "—"}
           </span>
           {usingDefaultRange && (
             <>
-              {" "}
-              • <span className="italic">Current month</span>
+              {" · "}
+              <span className="italic">Date range defaults to this month</span>
             </>
           )}
         </p>
@@ -260,56 +299,55 @@ export default async function ReportsPage({
         <Stat
           label="Income"
           value={money.format(income, selected.base_currency as string)}
+          tone="income"
         />
         <Stat
           label="Expenses"
           value={money.format(expense, selected.base_currency as string)}
+          tone="expense"
         />
         <Stat
           label="Net"
-          value={money.format(
-            income - expense,
-            selected.base_currency as string
-          )}
+          value={money.format(netCents, selected.base_currency as string)}
+          tone={netCents >= 0 ? "positive" : "negative"}
         />
       </section>
 
-      <section className="rounded-xl border p-4">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-medium">Net trend</h2>
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-muted-foreground">
+      <section className="rounded-xl border border-border bg-card p-5 shadow-sm md:p-6">
+        <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-heading text-lg font-semibold text-foreground">
+              Net trend
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
               {from} → {to}
-            </span>
-            <span className="mx-1">•</span>
-            <Link
-              href={`?from=${from}&to=${to}&bucket=daily`}
-              className={`underline ${
-                bucket === "daily" ? "font-semibold" : ""
-              }`}
-            >
-              Daily
-            </Link>
-            <Link
-              href={`?from=${from}&to=${to}&bucket=weekly`}
-              className={`underline ${
-                bucket === "weekly" ? "font-semibold" : ""
-              }`}
-            >
-              Weekly
-            </Link>
-            <Link
-              href={`?from=${from}&to=${to}&bucket=monthly`}
-              className={`underline ${
-                bucket === "monthly" ? "font-semibold" : ""
-              }`}
-            >
-              Monthly
-            </Link>
+            </p>
+          </div>
+          <div className="-mx-1 flex w-full min-w-0 gap-2 border-b border-border pb-px sm:gap-6">
+            {(
+              [
+                ["daily", "Daily"],
+                ["weekly", "Weekly"],
+                ["monthly", "Monthly"],
+              ] as const
+            ).map(([key, label]) => (
+              <Link
+                key={key}
+                href={`?from=${from}&to=${to}&bucket=${key}&fsort=${fundSort}&csort=${catSort}`}
+                className={cn(
+                  "border-b-2 px-1 pb-3 text-sm font-medium transition-colors sm:px-2",
+                  bucket === key
+                    ? "border-primary font-bold text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {label}
+              </Link>
+            ))}
           </div>
         </div>
         {chartData.length === 0 ? (
-          <div className="h-48 flex items-center justify-center text-sm text-muted-foreground">
+          <div className="flex h-48 items-center justify-center rounded-lg border border-dashed border-border bg-muted/20 text-sm text-muted-foreground">
             No approved transactions in this date range yet.
           </div>
         ) : (
@@ -325,28 +363,30 @@ export default async function ReportsPage({
             : bucket === "weekly"
             ? "week"
             : "month"}{" "}
-          (approved, non-voided transactions only).
+          (approved, non-voided transactions only). This only affects the chart
+          — CSV exports are always one row per transaction for your date range.
         </p>
       </section>
 
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border">
-          <div className="flex items-center justify-between border-b px-4 py-2">
-            <div>
-              <h2 className="text-sm font-medium">Breakdown by fund</h2>
-            </div>
-            <Link
-              href={`/api/reports/funds.csv?org_id=${selected.id}&from=${from}&to=${to}`}
-              className="underline text-sm"
-            >
-              Funds CSV
-            </Link>
+        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/30 px-4 py-4 md:px-5">
+            <h2 className="font-heading text-base font-semibold text-foreground">
+              Breakdown by fund
+            </h2>
+            <Button asChild variant="outline" size="sm" className="rounded-lg">
+              <Link
+                href={`/api/reports/funds.csv?org_id=${selected.id}&from=${from}&to=${to}`}
+              >
+                Funds CSV
+              </Link>
+            </Button>
           </div>
 
           {/* Mobile: Card view */}
-          <div className="md:hidden space-y-3">
+          <div className="space-y-3 p-4 md:hidden">
             {fundRows.length === 0 ? (
-              <div className="p-4 text-sm text-muted-foreground text-center">
+              <div className="py-8 text-center text-sm text-muted-foreground">
                 No data in range.
               </div>
             ) : (
@@ -367,19 +407,21 @@ export default async function ReportsPage({
           </div>
 
           {/* Desktop: Table view */}
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-muted/50 text-muted-foreground">
-                <tr>
-                  <th className="px-3 py-2 text-left">Fund</th>
-                  <th className="px-3 py-2 text-right">
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-border bg-muted/50">
+                  <th className="px-5 py-4 text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+                    Fund
+                  </th>
+                  <th className="px-5 py-4 text-right text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
                     <Link
-                      href={`?from=${from}&to=${to}&fsort=${
+                      href={`?from=${from}&to=${to}&bucket=${bucket}&fsort=${
                         fundSort === "income_desc"
                           ? "income_asc"
                           : "income_desc"
-                      }`}
-                      className="underline inline-flex items-center gap-1"
+                      }&csort=${catSort}`}
+                      className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
                     >
                       Income{" "}
                       <span>
@@ -391,14 +433,14 @@ export default async function ReportsPage({
                       </span>
                     </Link>
                   </th>
-                  <th className="px-3 py-2 text-right">
+                  <th className="px-5 py-4 text-right text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
                     <Link
-                      href={`?from=${from}&to=${to}&fsort=${
+                      href={`?from=${from}&to=${to}&bucket=${bucket}&fsort=${
                         fundSort === "expense_desc"
                           ? "expense_asc"
                           : "expense_desc"
-                      }`}
-                      className="underline inline-flex items-center gap-1"
+                      }&csort=${catSort}`}
+                      className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
                     >
                       Expenses{" "}
                       <span>
@@ -410,12 +452,12 @@ export default async function ReportsPage({
                       </span>
                     </Link>
                   </th>
-                  <th className="px-3 py-2 text-right">
+                  <th className="px-5 py-4 text-right text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
                     <Link
-                      href={`?from=${from}&to=${to}&fsort=${
+                      href={`?from=${from}&to=${to}&bucket=${bucket}&fsort=${
                         fundSort === "net_desc" ? "net_asc" : "net_desc"
-                      }`}
-                      className="underline inline-flex items-center gap-1"
+                      }&csort=${catSort}`}
+                      className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
                     >
                       Net{" "}
                       <span>
@@ -434,30 +476,40 @@ export default async function ReportsPage({
                   <tr>
                     <td
                       colSpan={4}
-                      className="px-3 py-4 text-sm text-muted-foreground"
+                      className="px-5 py-8 text-center text-sm text-muted-foreground"
                     >
                       No data in range.
                     </td>
                   </tr>
                 ) : (
                   fundRows.map((r) => (
-                    <tr key={r.fundId} className="border-t">
-                      <td className="px-3 py-2">{r.fundName}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                    <tr
+                      key={r.fundId}
+                      className="border-t border-border transition-colors hover:bg-muted/40"
+                    >
+                      <td className="px-5 py-3 font-medium text-foreground">
+                        {r.fundName}
+                      </td>
+                      <td className="px-5 py-3 text-right tabular-nums text-foreground">
                         {money.format(
                           r.income,
                           selected.base_currency as string
                         )}
                         <PercentBar value={r.income} total={totalIncome} />
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                      <td className="px-5 py-3 text-right tabular-nums text-foreground">
                         {money.format(
                           r.expense,
                           selected.base_currency as string
                         )}
                         <PercentBar value={r.expense} total={totalExpense} />
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                      <td
+                        className={cn(
+                          "px-5 py-3 text-right tabular-nums font-medium",
+                          r.net >= 0 ? "text-success" : "text-destructive"
+                        )}
+                      >
                         {money.format(r.net, selected.base_currency as string)}
                         <PercentBar
                           value={Math.abs(r.net)}
@@ -472,22 +524,23 @@ export default async function ReportsPage({
           </div>
         </div>
 
-        <div className="rounded-xl border">
-          <div className="flex items-center justify-between border-b px-4 py-2">
-            <div>
-              <h2 className="text-sm font-medium">Breakdown by category</h2>
-            </div>
-            <Link
-              href={`/api/reports/categories.csv?org_id=${selected.id}&from=${from}&to=${to}`}
-              className="underline text-sm"
-            >
-              Categories CSV
-            </Link>
+        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/30 px-4 py-4 md:px-5">
+            <h2 className="font-heading text-base font-semibold text-foreground">
+              Breakdown by category
+            </h2>
+            <Button asChild variant="outline" size="sm" className="rounded-lg">
+              <Link
+                href={`/api/reports/categories.csv?org_id=${selected.id}&from=${from}&to=${to}`}
+              >
+                Categories CSV
+              </Link>
+            </Button>
           </div>
           {/* Mobile: Card view */}
-          <div className="md:hidden space-y-3">
+          <div className="space-y-3 p-4 md:hidden">
             {catRows.length === 0 ? (
-              <div className="p-4 text-sm text-muted-foreground text-center">
+              <div className="py-8 text-center text-sm text-muted-foreground">
                 No data in range.
               </div>
             ) : (
@@ -508,18 +561,22 @@ export default async function ReportsPage({
           </div>
 
           {/* Desktop: Table view */}
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-muted/50 text-muted-foreground">
-                <tr>
-                  <th className="px-3 py-2 text-left">Category</th>
-                  <th className="px-3 py-2 text-left">Type</th>
-                  <th className="px-3 py-2 text-right">
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-border bg-muted/50">
+                  <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+                    Category
+                  </th>
+                  <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+                    Type
+                  </th>
+                  <th className="px-5 py-4 text-right text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
                     <Link
-                      href={`?from=${from}&to=${to}&csort=${
+                      href={`?from=${from}&to=${to}&bucket=${bucket}&fsort=${fundSort}&csort=${
                         catSort === "income_desc" ? "income_asc" : "income_desc"
                       }`}
-                      className="underline inline-flex items-center gap-1"
+                      className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
                     >
                       Income{" "}
                       <span>
@@ -531,14 +588,14 @@ export default async function ReportsPage({
                       </span>
                     </Link>
                   </th>
-                  <th className="px-3 py-2 text-right">
+                  <th className="px-5 py-4 text-right text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
                     <Link
-                      href={`?from=${from}&to=${to}&csort=${
+                      href={`?from=${from}&to=${to}&bucket=${bucket}&fsort=${fundSort}&csort=${
                         catSort === "expense_desc"
                           ? "expense_asc"
                           : "expense_desc"
                       }`}
-                      className="underline inline-flex items-center gap-1"
+                      className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
                     >
                       Expenses{" "}
                       <span>
@@ -550,12 +607,12 @@ export default async function ReportsPage({
                       </span>
                     </Link>
                   </th>
-                  <th className="px-3 py-2 text-right">
+                  <th className="px-5 py-4 text-right text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
                     <Link
-                      href={`?from=${from}&to=${to}&csort=${
+                      href={`?from=${from}&to=${to}&bucket=${bucket}&fsort=${fundSort}&csort=${
                         catSort === "abs_desc" ? "abs_asc" : "abs_desc"
                       }`}
-                      className="underline inline-flex items-center gap-1"
+                      className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
                     >
                       Net{" "}
                       <span>
@@ -574,42 +631,57 @@ export default async function ReportsPage({
                   <tr>
                     <td
                       colSpan={5}
-                      className="px-3 py-4 text-sm text-muted-foreground"
+                      className="px-5 py-8 text-center text-sm text-muted-foreground"
                     >
                       No data in range.
                     </td>
                   </tr>
                 ) : (
-                  catRows.map((r) => (
-                    <tr key={r.categoryId} className="border-t">
-                      <td className="px-3 py-2">{r.categoryName}</td>
-                      <td className="px-3 py-2 capitalize">{r.type}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">
-                        {money.format(
-                          r.income,
-                          selected.base_currency as string
-                        )}
-                        <PercentBar value={r.income} total={totalIncome} />
-                      </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
-                        {money.format(
-                          r.expense,
-                          selected.base_currency as string
-                        )}
-                        <PercentBar value={r.expense} total={totalExpense} />
-                      </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
-                        {money.format(
-                          r.income - r.expense,
-                          selected.base_currency as string
-                        )}
-                        <PercentBar
-                          value={Math.abs(r.income - r.expense)}
-                          total={totalAbsNet}
-                        />
-                      </td>
-                    </tr>
-                  ))
+                  catRows.map((r) => {
+                    const net = r.income - r.expense;
+                    return (
+                      <tr
+                        key={r.categoryId}
+                        className="border-t border-border transition-colors hover:bg-muted/40"
+                      >
+                        <td className="px-5 py-3 font-medium text-foreground">
+                          {r.categoryName}
+                        </td>
+                        <td className="px-5 py-3 capitalize text-muted-foreground">
+                          {r.type}
+                        </td>
+                        <td className="px-5 py-3 text-right tabular-nums text-foreground">
+                          {money.format(
+                            r.income,
+                            selected.base_currency as string
+                          )}
+                          <PercentBar value={r.income} total={totalIncome} />
+                        </td>
+                        <td className="px-5 py-3 text-right tabular-nums text-foreground">
+                          {money.format(
+                            r.expense,
+                            selected.base_currency as string
+                          )}
+                          <PercentBar value={r.expense} total={totalExpense} />
+                        </td>
+                        <td
+                          className={cn(
+                            "px-5 py-3 text-right tabular-nums font-medium",
+                            net >= 0 ? "text-success" : "text-destructive"
+                          )}
+                        >
+                          {money.format(
+                            net,
+                            selected.base_currency as string
+                          )}
+                          <PercentBar
+                            value={Math.abs(net)}
+                            total={totalAbsNet}
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
@@ -620,11 +692,35 @@ export default async function ReportsPage({
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone?: "income" | "expense" | "positive" | "negative";
+}) {
+  const valueClass =
+    tone === "income" || tone === "positive"
+      ? "text-success"
+      : tone === "expense" || tone === "negative"
+      ? "text-destructive"
+      : "text-foreground";
+
   return (
-    <div className="rounded-xl border p-4">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-1 text-2xl font-semibold">{value}</div>
+    <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+      <div className="text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+        {label}
+      </div>
+      <div
+        className={cn(
+          "mt-2 font-heading text-2xl font-bold tracking-tight tabular-nums",
+          valueClass
+        )}
+      >
+        {value}
+      </div>
     </div>
   );
 }

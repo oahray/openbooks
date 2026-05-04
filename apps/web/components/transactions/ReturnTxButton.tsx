@@ -1,14 +1,17 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 export function ReturnTxButton({ id }: { id: string }) {
   const r = useRouter();
   const [loading, setLoading] = useState(false);
 
   return (
-    <button
-      className="text-sm underline disabled:cursor-not-allowed disabled:opacity-60"
+    <Button
+      variant="outline"
+      size="sm"
+      className="font-semibold"
       disabled={loading}
       onClick={async (e) => {
         e.preventDefault();
@@ -20,6 +23,6 @@ export function ReturnTxButton({ id }: { id: string }) {
       }}
     >
       {loading ? "Returning…" : "Return to draft"}
-    </button>
+    </Button>
   );
 }

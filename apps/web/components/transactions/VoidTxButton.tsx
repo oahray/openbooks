@@ -18,7 +18,7 @@ export function VoidTxButton({ id }: { id: string }) {
   const [loading, setLoading] = useState(false);
   // return (
   //   <button
-  //     className="text-sm underline text-red-600"
+  //     className="text-sm underline text-destructive"
   //     onClick={async (e) => {
   //       e.preventDefault();
   //       if (!confirm("Void this transaction? This cannot be undone.")) return;
@@ -44,11 +44,12 @@ export function VoidTxButton({ id }: { id: string }) {
       <AlertDialog>
         <AlertDialogTrigger asChild>
           <Button
-            variant="ghost"
-            className="text-sm underline px-0 text-red-600"
+            variant="destructive"
+            size="sm"
+            className="font-semibold shadow-sm"
             disabled={loading}
           >
-            Void
+            Void transaction
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent>

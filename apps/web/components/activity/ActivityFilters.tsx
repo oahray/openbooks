@@ -98,74 +98,104 @@ export function ActivityFilters() {
     !!sp.get("to");
 
   return (
-    <FiltersPanel label="Filters">
-      <Input
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder="Search activity…"
-        className="h-9 w-full min-w-0 md:w-[200px]"
-        aria-label="Search activity"
-      />
-      <Select value={itemType} onValueChange={setItemType}>
-        <SelectTrigger className="h-9 w-full md:w-[140px]">
-          <SelectValue placeholder="Item type" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All items</SelectItem>
-          <SelectItem value="transactions">Transactions</SelectItem>
-          <SelectItem value="funds">Funds</SelectItem>
-          <SelectItem value="categories">Categories</SelectItem>
-        </SelectContent>
-      </Select>
-      <Select value={action} onValueChange={setAction}>
-        <SelectTrigger className="h-9 w-full md:w-[130px]">
-          <SelectValue placeholder="Action" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All actions</SelectItem>
-          <SelectItem value="insert">Insert</SelectItem>
-          <SelectItem value="update">Update</SelectItem>
-          <SelectItem value="archive">Archive</SelectItem>
-          <SelectItem value="restore">Restore</SelectItem>
-        </SelectContent>
-      </Select>
-      <Select value={range} onValueChange={setRange}>
-        <SelectTrigger className="h-9 w-full md:w-[140px]">
-          <SelectValue placeholder="Range" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="24h">Last 24h</SelectItem>
-          <SelectItem value="7d">Last 7 days</SelectItem>
-          <SelectItem value="30d">Last 30 days</SelectItem>
-          <SelectItem value="all">All time</SelectItem>
-          <SelectItem value="custom">Custom range</SelectItem>
-        </SelectContent>
-      </Select>
+    <FiltersPanel
+      label="Filters"
+      className="border border-border bg-card shadow-sm"
+    >
+      <div className="space-y-1.5 md:col-span-2">
+        <label className="text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+          Search
+        </label>
+        <Input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search by action or item type…"
+          className="h-10 w-full min-w-0 rounded-lg bg-background"
+          aria-label="Search activity"
+        />
+      </div>
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+          Item type
+        </label>
+        <Select value={itemType} onValueChange={setItemType}>
+          <SelectTrigger className="h-10 w-full rounded-lg bg-background md:w-[160px]">
+            <SelectValue placeholder="Item type" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All items</SelectItem>
+            <SelectItem value="transactions">Transactions</SelectItem>
+            <SelectItem value="attachments">Attachments</SelectItem>
+            <SelectItem value="funds">Funds</SelectItem>
+            <SelectItem value="categories">Categories</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+          Action
+        </label>
+        <Select value={action} onValueChange={setAction}>
+          <SelectTrigger className="h-10 w-full rounded-lg bg-background md:w-[140px]">
+            <SelectValue placeholder="Action" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All actions</SelectItem>
+            <SelectItem value="insert">Insert</SelectItem>
+            <SelectItem value="update">Update</SelectItem>
+            <SelectItem value="archive">Archive</SelectItem>
+            <SelectItem value="restore">Restore</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+          Date range
+        </label>
+        <Select value={range} onValueChange={setRange}>
+          <SelectTrigger className="h-10 w-full rounded-lg bg-background md:w-[160px]">
+            <SelectValue placeholder="Range" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="24h">Last 24h</SelectItem>
+            <SelectItem value="7d">Last 7 days</SelectItem>
+            <SelectItem value="30d">Last 30 days</SelectItem>
+            <SelectItem value="all">All time</SelectItem>
+            <SelectItem value="custom">Custom range</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
       {isCustomRange && (
-        <div className="flex w-full items-center gap-2 md:w-auto">
-          <Input
-            type="date"
-            className="h-9 flex-1 min-w-0 md:w-[132px]"
-            value={fromDate}
-            onChange={(e) => setFromDate(e.target.value)}
-            aria-label="From date"
-          />
-          <span className="text-xs text-muted-foreground shrink-0">to</span>
-          <Input
-            type="date"
-            className="h-9 flex-1 min-w-0 md:w-[132px]"
-            value={toDate}
-            onChange={(e) => setToDate(e.target.value)}
-            aria-label="To date"
-          />
+        <div className="flex w-full flex-col gap-2 md:col-span-2 md:flex-row md:items-end">
+          <div className="flex w-full min-w-0 flex-1 items-center gap-2">
+            <Input
+              type="date"
+              className="h-10 min-w-0 flex-1 rounded-lg bg-background md:max-w-[160px]"
+              value={fromDate}
+              onChange={(e) => setFromDate(e.target.value)}
+              aria-label="From date"
+            />
+            <span className="shrink-0 text-xs text-muted-foreground">—</span>
+            <Input
+              type="date"
+              className="h-10 min-w-0 flex-1 rounded-lg bg-background md:max-w-[160px]"
+              value={toDate}
+              onChange={(e) => setToDate(e.target.value)}
+              aria-label="To date"
+            />
+          </div>
         </div>
       )}
-      <div className="flex w-full shrink-0 gap-2 md:w-auto">
-        <Button size="sm" onClick={apply} disabled={!canApply}>
+      <div className="flex w-full shrink-0 items-end gap-2 md:w-auto md:col-span-2">
+        <Button
+          className="h-10 rounded-lg dark:bg-secondary dark:text-secondary-foreground dark:hover:bg-secondary/80"
+          onClick={apply}
+          disabled={!canApply}
+        >
           Apply
         </Button>
         {hasActiveFilters && (
-          <Button size="sm" variant="outline" onClick={reset}>
+          <Button className="h-10 rounded-lg" variant="outline" onClick={reset}>
             Reset
           </Button>
         )}

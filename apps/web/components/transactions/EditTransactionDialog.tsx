@@ -106,7 +106,13 @@ export function EditTransactionDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">Edit</Button>
+        <Button
+          variant="outline"
+          size="sm"
+          className="rounded-lg border-border px-4 py-2 font-semibold shadow-none"
+        >
+          Edit
+        </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -244,7 +250,7 @@ export function EditTransactionDialog({
             </div>
           </div>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-destructive">{error}</p>}
 
           <DialogFooter>
             <Button type="submit" disabled={loading}>
