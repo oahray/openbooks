@@ -66,7 +66,7 @@ export default async function ReportsPage({
   // Pull approved, non-voided transactions in range with fund/category
   const txQueryStart = Date.now();
   const { data: rows } = await supa
-    .from("transactions")
+    .from("transactions_v")
     .select("date, amount_base_cents, category_id, fund_id, status, voided_at")
     .eq("org_id", selected.id)
     .is("voided_at", null)

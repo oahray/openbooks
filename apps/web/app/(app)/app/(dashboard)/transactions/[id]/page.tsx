@@ -48,7 +48,7 @@ export default async function TxDetail({
     { data: categories },
   ] = await Promise.all([
     supa
-      .from("transactions")
+      .from("transactions_v")
       .select("*")
       .eq("id", id)
       .eq("org_id", selected.id)
@@ -61,7 +61,7 @@ export default async function TxDetail({
         (
           await (
             await supa
-              .from("transactions")
+              .from("transactions_v")
               .select("fund_id")
               .eq("id", id)
               .single()
@@ -77,7 +77,7 @@ export default async function TxDetail({
         (
           await (
             await supa
-              .from("transactions")
+              .from("transactions_v")
               .select("category_id")
               .eq("id", id)
               .single()

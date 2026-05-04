@@ -26,7 +26,7 @@ export async function PATCH(
 
   // Check transaction exists and is editable (not approved)
   const { data: existing, error: fetchError } = await supabase
-    .from("transactions")
+    .from("transactions_v")
     .select("status, org_id, txn_currency")
     .eq("id", id)
     .single();
@@ -75,7 +75,7 @@ export async function PATCH(
     } else if (currency === existing.txn_currency) {
       // Currency unchanged, keep existing rate
       const { data: currentTx } = await supabase
-        .from("transactions")
+        .from("transactions_v")
         .select("fx_rate_to_base")
         .eq("id", id)
         .single();

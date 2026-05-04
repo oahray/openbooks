@@ -81,7 +81,7 @@ export default async function TransactionsPage({
   const cat = categoryParam === "all" ? "" : categoryParam; // category_id
 
   let query = supabase
-    .from("transactions")
+    .from("transactions_v")
     .select(
       "id, created_at, date, status, memo, counterparty, amount_txn_cents, txn_currency, amount_base_cents, fund_id, category_id",
       { count: "exact" }

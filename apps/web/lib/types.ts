@@ -36,6 +36,7 @@ export interface Transaction {
   txn_currency: string;
   fx_rate_to_base: number;      // numeric
   amount_base_cents: number;    // BIGINT
+  counterparty?: string | null;
   memo: string | null;
   date: string;
   status: TxStatus;

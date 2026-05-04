@@ -13,7 +13,7 @@ export async function BalancesByFundCard({ org }: { org: Org | null }) {
   since.setMonth(since.getMonth() - 6);
 
   const { data, error } = await supa
-    .from("transactions")
+    .from("transactions_v")
     .select("amount_base_cents, fund_id, category_id, status, voided_at")
     .eq("org_id", org.id)
     .is("voided_at", null)
