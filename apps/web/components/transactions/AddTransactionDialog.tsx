@@ -53,6 +53,7 @@ export function AddTransactionDialog({
     org.base_currency ?? "USD"
   );
   const [fxRate, setFxRate] = React.useState<string>("1");
+  const [counterparty, setCounterparty] = React.useState("");
   const [description, setDescription] = React.useState("");
   const [date, setDate] = React.useState<string>(
     new Date().toISOString().slice(0, 10)
@@ -73,6 +74,7 @@ export function AddTransactionDialog({
     setAmount("");
     setCurrency(org.base_currency ?? "USD");
     setFxRate("1");
+    setCounterparty("");
     setDescription("");
     setDate(new Date().toISOString().slice(0, 10));
   };
@@ -95,6 +97,7 @@ export function AddTransactionDialog({
       currency,
       fx_rate: rate,
       date,
+      counterparty: counterparty || null,
       memo: description || null,
     };
 
@@ -241,6 +244,15 @@ export function AddTransactionDialog({
             </div>
 
             <div className="space-y-2 sm:col-span-2">
+              <Label>Counterparty</Label>
+              <Input
+                value={counterparty}
+                onChange={(e) => setCounterparty(e.target.value)}
+                placeholder="Optional (e.g. vendor, donor, payee)"
+              />
+            </div>
+
+            <div className="space-y-2 sm:col-span-2">
               <Label>Description</Label>
               <Textarea
                 value={description}
@@ -252,7 +264,7 @@ export function AddTransactionDialog({
             </div>
           </div>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-destructive">{error}</p>}
 
           <DialogFooter>
             <Button type="submit" disabled={loading}>

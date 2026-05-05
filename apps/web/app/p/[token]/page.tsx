@@ -4,6 +4,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { NetTrendChart } from "@/components/reports/NetTrendChart";
 import { money } from "@/lib/money";
 import { OBLogo } from "@/components/common/Logo";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -40,24 +42,23 @@ export default async function PublicSummaryPage({
 
   if (!link || !link.enabled) {
     return (
-      <main className="min-h-screen bg-white text-slate-900 flex items-center justify-center px-4">
-        <div className="max-w-md text-center space-y-3">
-          <h1 className="text-xl font-semibold">This public link is not active</h1>
-          <p className="text-sm text-slate-600">
+      <main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 text-foreground">
+        <div className="mx-auto max-w-md space-y-4 text-center">
+          <h1 className="font-heading text-2xl font-bold tracking-tight">
+            This public link is not active
+          </h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">
             The organization has disabled this public summary or it is no longer
             available.
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             If you believe this is a mistake, please contact the organization
             owner directly.
           </p>
           <div className="pt-2">
-            <Link
-              href="/"
-              className="text-sm font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-4"
-            >
-              Back to OpenBooks
-            </Link>
+            <Button asChild variant="outline" className="rounded-lg">
+              <Link href="/">Back to OpenBooks</Link>
+            </Button>
           </div>
         </div>
       </main>
@@ -148,10 +149,10 @@ export default async function PublicSummaryPage({
           <div className="flex min-w-0 items-center gap-3">
             <OBLogo href="/" />
             <div className="min-w-0 border-l border-border pl-3">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
                 Public summary
               </p>
-              <h1 className="truncate text-base font-semibold">
+              <h1 className="truncate font-heading text-base font-semibold text-foreground">
                 {orgName ?? "Organization"}
               </h1>
               <p className="text-xs text-muted-foreground">
@@ -185,9 +186,9 @@ export default async function PublicSummaryPage({
           />
         </section>
 
-        <section className="rounded-xl border bg-card p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-medium text-foreground">
+        <section className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-sm md:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-heading text-lg font-semibold text-foreground">
               Net over time
             </h2>
             <p className="text-xs text-muted-foreground">
@@ -195,7 +196,7 @@ export default async function PublicSummaryPage({
             </p>
           </div>
           {chartData.length === 0 ? (
-            <div className="h-40 flex items-center justify-center text-sm text-muted-foreground">
+            <div className="flex h-44 items-center justify-center rounded-lg border border-dashed border-border bg-muted/20 text-sm text-muted-foreground">
               No approved transactions yet for this public link.
             </div>
           ) : (
@@ -203,9 +204,9 @@ export default async function PublicSummaryPage({
           )}
         </section>
 
-        <section className="rounded-xl border bg-card p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-medium text-foreground">
+        <section className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-sm md:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-heading text-lg font-semibold text-foreground">
               Top categories by net amount
             </h2>
             <p className="text-xs text-muted-foreground">
@@ -222,7 +223,7 @@ export default async function PublicSummaryPage({
               {categoryRows.map((row) => (
                 <div
                   key={row.category}
-                  className="flex items-center justify-between rounded-lg border bg-background px-3 py-2 text-sm"
+                  className="flex items-center justify-between rounded-lg border border-border bg-muted/20 px-3 py-2.5 text-sm transition-colors hover:bg-muted/40"
                 >
                   <div className="min-w-0">
                     <p className="truncate font-medium text-foreground">
@@ -232,9 +233,7 @@ export default async function PublicSummaryPage({
                   <div className="text-right text-xs tabular-nums">
                     <div
                       className={
-                        row.net >= 0
-                          ? "text-emerald-600 dark:text-emerald-400"
-                          : "text-rose-600 dark:text-rose-400"
+                        row.net >= 0 ? "text-success" : "text-destructive"
                       }
                     >
                       {money.format(row.net, currency)}
@@ -255,7 +254,7 @@ export default async function PublicSummaryPage({
           )}
         </section>
 
-        <footer className="pt-4 border-t mt-4">
+        <footer className="mt-6 border-t border-border pt-6">
           <p className="text-xs text-muted-foreground">
             This page shows only aggregated, redacted data.
           </p>
@@ -276,15 +275,22 @@ function Stat({
 }) {
   const toneClasses =
     tone === "positive"
-      ? "text-emerald-600 dark:text-emerald-400"
+      ? "text-success"
       : tone === "negative"
-      ? "text-rose-600 dark:text-rose-400"
+      ? "text-destructive"
       : "text-foreground";
 
   return (
-    <div className="rounded-xl border bg-card p-4">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className={`mt-1 text-xl font-semibold tabular-nums ${toneClasses}`}>
+    <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+      <div className="text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+        {label}
+      </div>
+      <div
+        className={cn(
+          "mt-2 font-heading text-2xl font-bold tracking-tight tabular-nums",
+          toneClasses
+        )}
+      >
         {value}
       </div>
     </div>

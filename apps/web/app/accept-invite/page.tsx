@@ -4,9 +4,35 @@ import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { MailCheck } from "lucide-react";
 
 type Peek = { email: string; org_name: string };
 type AuthState = "loading" | "logged_out" | "logged_in" | "error";
+
+function InviteCard({
+  title,
+  children,
+}: React.PropsWithChildren<{ title: string }>) {
+  return (
+    <AuthShell
+      title="You’re invited"
+      subtitle="Accept an invitation to join an OpenBooks organization and continue with the right access level."
+    >
+      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+        <div className="p-8 text-center">
+          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-brand-muted text-brand">
+            <MailCheck className="size-6" aria-hidden />
+          </div>
+          <h1 className="font-heading text-2xl font-semibold tracking-[-0.01em] text-foreground">
+            {title}
+          </h1>
+          <div className="mt-4 space-y-4">{children}</div>
+        </div>
+      </div>
+    </AuthShell>
+  );
+}
 
 function AcceptInviteContent() {
   const searchParams = useSearchParams();
@@ -74,39 +100,40 @@ function AcceptInviteContent() {
 
   if (!token) {
     return (
-      <main className="min-h-screen flex items-center justify-center p-4">
-        <div className="max-w-md text-center space-y-4">
-          <h1 className="text-xl font-semibold">Invalid invite link</h1>
-          <p className="text-sm text-muted-foreground">This link is missing the invite token.</p>
-          <Link href="/app">
-            <Button>Go to app</Button>
-          </Link>
-        </div>
-      </main>
+      <InviteCard title="Invalid invite link">
+        <p className="text-sm text-muted-foreground">
+          This link is missing the invite token.
+        </p>
+        <Button asChild className="rounded-lg">
+          <Link href="/app">Go to app</Link>
+        </Button>
+      </InviteCard>
     );
   }
 
   if (peek === "invalid") {
     return (
-      <main className="min-h-screen flex items-center justify-center p-4">
-        <div className="max-w-md text-center space-y-4">
-          <h1 className="text-xl font-semibold">Invalid or expired invite</h1>
-          <p className="text-sm text-muted-foreground">
-            This invite link is no longer valid or has expired.
-          </p>
-          <Link href="/app">
-            <Button>Go to app</Button>
-          </Link>
-        </div>
-      </main>
+      <InviteCard title="Invalid or expired invite">
+        <p className="text-sm text-muted-foreground">
+          This invite link is no longer valid or has expired.
+        </p>
+        <Button asChild className="rounded-lg">
+          <Link href="/app">Go to app</Link>
+        </Button>
+      </InviteCard>
     );
   }
 
   if (peek === null || authState === "loading") {
     return (
-      <main className="min-h-screen flex items-center justify-center p-4">
-        <p className="text-sm text-muted-foreground">Loading…</p>
-      </main>
+      <AuthShell
+        title="Checking invite"
+        subtitle="We’re validating the invite before continuing."
+      >
+        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm">
+          Loading…
+        </div>
+      </AuthShell>
     );
   }
 
@@ -124,77 +151,82 @@ function AcceptInviteContent() {
     };
     const signinUrl = `/auth?next=${encodeURIComponent(nextUrl)}`;
     return (
-      <main className="min-h-screen flex items-center justify-center p-4">
-        <div className="max-w-md text-center space-y-4">
-          <h1 className="text-xl font-semibold">You&apos;re invited</h1>
-          <p className="text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">{peek.org_name}</span> invited you to join their organization.
-          </p>
-          <p className="text-sm text-muted-foreground">
-            Don&apos;t have an account? Create one with that email and a password. If you already
-            have an account, sign in—then you&apos;ll join automatically.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-2 justify-center">
-            <Button className="w-full sm:w-auto" onClick={goToSignup}>
-              Create account
-            </Button>
-            <Link href={signinUrl}>
-              <Button variant="outline" className="w-full sm:w-auto">
-                Sign in
-              </Button>
-            </Link>
-          </div>
+      <InviteCard title="Join organization">
+        <p className="text-sm text-muted-foreground">
+          <span className="font-medium text-foreground">{peek.org_name}</span>{" "}
+          invited <span className="font-medium text-foreground">{peek.email}</span>{" "}
+          to join their organization.
+        </p>
+        <p className="text-sm text-muted-foreground">
+          Create an account with that email, or sign in if you already have one.
+          After sign-in, the invite will be accepted automatically.
+        </p>
+        <div className="flex flex-col justify-center gap-2 sm:flex-row">
+          <Button
+            className="w-full rounded-lg sm:w-auto"
+            onClick={goToSignup}
+          >
+            Create account
+          </Button>
+          <Button
+            asChild
+            variant="outline"
+            className="w-full rounded-lg sm:w-auto"
+          >
+            <Link href={signinUrl}>Sign in</Link>
+          </Button>
         </div>
-      </main>
+      </InviteCard>
     );
   }
 
   if (authState === "logged_in" || authState === "error") {
     return (
-      <main className="min-h-screen flex items-center justify-center p-4">
-        <div className="max-w-md text-center space-y-4">
-          <h1 className="text-xl font-semibold">Accept invite</h1>
-          {peek && (
-            <p className="text-sm text-muted-foreground">
-              Join <span className="font-medium text-foreground">{peek.org_name}</span>?
-            </p>
-          )}
-          {message && <p className="text-sm text-destructive">{message}</p>}
-          <div className="flex gap-2 justify-center">
-            <Link href="/app">
-              <Button variant="outline">Go to app</Button>
-            </Link>
-            <Button
-              onClick={async () => {
-                setAuthState("loading");
-                setMessage(null);
-                const res = await fetch("/api/invites/accept", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ token }),
-                });
-                const j = await res.json().catch(() => ({}));
-                if (res.ok && (j as { org_id?: string }).org_id) {
-                  document.cookie = `org_id=${(j as { org_id: string }).org_id}; path=/; max-age=31536000`;
-                  window.location.href = "/app";
-                } else {
-                  setMessage((j as { error?: string }).error ?? "Could not accept.");
-                  setAuthState("logged_in");
-                }
-              }}
-            >
-              Try again
-            </Button>
-          </div>
+      <InviteCard title="Accept invite">
+        {peek && (
+          <p className="text-sm text-muted-foreground">
+            Join{" "}
+            <span className="font-medium text-foreground">{peek.org_name}</span>?
+          </p>
+        )}
+        {message && <p className="text-sm text-destructive">{message}</p>}
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button asChild variant="outline" className="rounded-lg">
+            <Link href="/app">Go to app</Link>
+          </Button>
+          <Button
+            className="rounded-lg"
+            onClick={async () => {
+              setAuthState("loading");
+              setMessage(null);
+              const res = await fetch("/api/invites/accept", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ token }),
+              });
+              const j = await res.json().catch(() => ({}));
+              if (res.ok && (j as { org_id?: string }).org_id) {
+                document.cookie = `org_id=${(j as { org_id: string }).org_id}; path=/; max-age=31536000`;
+                window.location.href = "/app";
+              } else {
+                setMessage((j as { error?: string }).error ?? "Could not accept.");
+                setAuthState("logged_in");
+              }
+            }}
+          >
+            Try again
+          </Button>
         </div>
-      </main>
+      </InviteCard>
     );
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-4">
-      <p className="text-sm text-muted-foreground">Redirecting…</p>
-    </main>
+    <AuthShell title="Redirecting" subtitle="Taking you to OpenBooks.">
+      <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm">
+        Redirecting…
+      </div>
+    </AuthShell>
   );
 }
 
@@ -202,9 +234,11 @@ export default function AcceptInvitePage() {
   return (
     <React.Suspense
       fallback={
-        <main className="min-h-screen flex items-center justify-center p-4">
-          <p className="text-sm text-muted-foreground">Loading…</p>
-        </main>
+        <AuthShell title="Checking invite" subtitle="We’re loading your invite.">
+          <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm">
+            Loading…
+          </div>
+        </AuthShell>
       }
     >
       <AcceptInviteContent />

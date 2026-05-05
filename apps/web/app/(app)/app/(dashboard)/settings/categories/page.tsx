@@ -6,13 +6,19 @@ import { getSelectedOrg } from "@/lib/get-selected-org";
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { AddCategoryDialog } from "@/components/categories/AddCategoryDialog";
 import { EditCategoryDialog } from "@/components/categories/EditCategoryDialog";
+import { requireOrgRoleAccess } from "@/lib/require-page-access";
+import { settingsShowsFundsCategoriesLinks } from "@/lib/nav-access";
 
 export default async function CategoriesPage({
   searchParams,
 }: {
-  searchParams: { [k: string]: string | string[] | undefined };
+  searchParams: Promise<{ [k: string]: string | string[] | undefined }>;
 }) {
   const { selected } = await getSelectedOrg();
+  await requireOrgRoleAccess(
+    selected?.id ?? null,
+    settingsShowsFundsCategoriesLinks
+  );
   if (!selected)
     return (
       <main className="py-10">
@@ -23,7 +29,8 @@ export default async function CategoriesPage({
     );
 
   const supabase = supabaseServerRSC();
-  const showArchived = (await searchParams).archived === "1";
+  const sp = await searchParams;
+  const showArchived = sp.archived === "1";
   const query = () =>
     supabase
       .from("categories")
@@ -55,13 +62,15 @@ export default async function CategoriesPage({
       />
 
       <header className="space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="flex-1">
-            <h2 className="text-2xl font-semibold">Categories</h2>
-            <p className="text-sm text-muted-foreground mt-1">
+            <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
+              Categories
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
               Categories describe what each transaction is for in{" "}
-              <span className="font-medium">{selected.name}</span> (income vs
-              expense).
+              <span className="font-medium text-foreground">{selected.name}</span>{" "}
+              (income vs expense).
             </p>
           </div>
           <div className="flex items-center justify-between">
@@ -72,17 +81,20 @@ export default async function CategoriesPage({
       </header>
 
       {cats.length === 0 ? (
-        <div className="rounded-xl border p-6 text-sm text-muted-foreground">
+        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm">
           {showArchived
             ? "No archived categories."
             : "No categories yet. Categories describe what money is for (for example Tithes, Rent, Salaries). Create your first category to start classifying transactions."}
         </div>
       ) : (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card shadow-sm">
           {cats.map((c) => (
-            <li key={c.id} className="flex items-center justify-between p-4">
+            <li
+              key={c.id}
+              className="flex items-center justify-between gap-4 p-4 transition-colors hover:bg-muted/40 md:p-5"
+            >
               <div>
-                <div className="font-medium">{c.name}</div>
+                <div className="font-medium text-foreground">{c.name}</div>
                 <div className="text-xs text-muted-foreground">
                   {c.type.charAt(0).toUpperCase() + c.type.slice(1)} •{" "}
                   {new Date(c.created_at).toLocaleString()}

@@ -131,7 +131,7 @@ export function MembersList({ orgId }: { orgId: string }) {
 
   if (loading && members.length === 0) {
     return (
-      <div className="rounded-xl border p-6 text-sm text-muted-foreground">
+      <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm">
         Loading members…
       </div>
     );
@@ -139,7 +139,7 @@ export function MembersList({ orgId }: { orgId: string }) {
 
   if (error) {
     return (
-      <div className="rounded-xl border border-destructive/50 p-4 text-sm text-destructive">
+      <div className="rounded-xl border border-destructive/40 bg-card p-4 text-sm text-destructive shadow-sm">
         {error}
       </div>
     );
@@ -148,38 +148,57 @@ export function MembersList({ orgId }: { orgId: string }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {total} member{total === 1 ? "" : "s"}
         </p>
         {canManage && (
-          <Button size="sm" onClick={() => setInviteOpen(true)}>
+          <Button
+            className="rounded-lg"
+            size="sm"
+            onClick={() => setInviteOpen(true)}
+          >
             Invite member
           </Button>
         )}
       </div>
 
-      <div className="rounded-xl border overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/50 text-muted-foreground">
-            <tr>
-              <th className="px-3 py-2 text-left font-medium">Member</th>
-              <th className="px-3 py-2 text-left font-medium">Role</th>
-              <th className="px-3 py-2 text-left font-medium">Last sign-in</th>
+      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-border bg-muted/50">
+              <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground md:px-5">
+                Member
+              </th>
+              <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground md:px-5">
+                Role
+              </th>
+              <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground md:px-5">
+                Last sign-in
+              </th>
               {canManage && (
-                <th className="px-3 py-2 text-right font-medium">Actions</th>
+                <th className="px-4 py-4 text-right text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground md:px-5">
+                  Actions
+                </th>
               )}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-border">
             {members.map((m) => (
-              <tr key={m.id} className="border-t">
-                <td className="px-3 py-2">{m.display_label}</td>
-                <td className="px-3 py-2 capitalize">{m.role}</td>
-                <td className="px-3 py-2 text-muted-foreground">
+              <tr
+                key={m.id}
+                className="transition-colors hover:bg-muted/40"
+              >
+                <td className="px-4 py-3 font-medium text-foreground md:px-5">
+                  {m.display_label}
+                </td>
+                <td className="px-4 py-3 capitalize text-foreground md:px-5">
+                  {m.role}
+                </td>
+                <td className="px-4 py-3 text-muted-foreground md:px-5">
                   {formatLastSignIn(m.last_sign_in_at)}
                 </td>
                 {canManage && (
-                  <td className="px-3 py-2 text-right">
+                  <td className="px-4 py-3 text-right md:px-5">
                     {m.role !== "Owner" && (
                       <>
                         <Button
@@ -261,27 +280,35 @@ export function MembersList({ orgId }: { orgId: string }) {
       )}
 
       {canManage && (
-        <section className="space-y-2">
-          <h2 className="text-sm font-medium">Pending member invites</h2>
+        <section className="space-y-3">
+          <h2 className="font-heading text-base font-semibold text-foreground">
+            Pending member invites
+          </h2>
           {invites.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
-              No pending invites.
-            </p>
+            <p className="text-sm text-muted-foreground">No pending invites.</p>
           ) : (
-            <div className="rounded-xl border overflow-hidden">
-              <table className="w-full text-sm">
-                <thead className="bg-muted/50 text-muted-foreground">
-                  <tr>
-                    <th className="px-3 py-2 text-left font-medium">Email</th>
-                    <th className="px-3 py-2 text-left font-medium">Role</th>
-                    <th className="px-3 py-2 text-left font-medium">Invited</th>
-                    <th className="px-3 py-2 text-left font-medium">Status</th>
-                    <th className="px-3 py-2 text-right font-medium">
+            <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-border bg-muted/50">
+                    <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground md:px-5">
+                      Email
+                    </th>
+                    <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground md:px-5">
+                      Role
+                    </th>
+                    <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground md:px-5">
+                      Invited
+                    </th>
+                    <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground md:px-5">
+                      Status
+                    </th>
+                    <th className="px-4 py-4 text-right text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground md:px-5">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-border">
                   {invites.map((inv) => {
                     const created = new Date(inv.created_at).toLocaleDateString();
                     const expired = new Date(inv.expires_at) < new Date();
@@ -292,20 +319,20 @@ export function MembersList({ orgId }: { orgId: string }) {
                       : "Pending";
                     const canRevoke = !inv.accepted_at && !expired;
                     return (
-                      <tr key={inv.id} className="border-t">
-                        <td className="px-3 py-2 text-xs font-mono">
+                      <tr key={inv.id} className="transition-colors hover:bg-muted/40">
+                        <td className="px-4 py-3 font-mono text-xs md:px-5">
                           {inv.email}
                         </td>
-                        <td className="px-3 py-2 text-xs capitalize">
+                        <td className="px-4 py-3 text-xs capitalize md:px-5">
                           {inv.role}
                         </td>
-                        <td className="px-3 py-2 text-xs text-muted-foreground">
+                        <td className="px-4 py-3 text-xs text-muted-foreground md:px-5">
                           {created}
                         </td>
-                        <td className="px-3 py-2 text-xs text-muted-foreground">
+                        <td className="px-4 py-3 text-xs text-muted-foreground md:px-5">
                           {status}
                         </td>
-                        <td className="px-3 py-2 text-right">
+                        <td className="px-4 py-3 text-right md:px-5">
                           {canRevoke && (
                             <Button
                               variant="ghost"

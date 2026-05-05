@@ -22,10 +22,10 @@ export function CategoryBreakdownCard({
 }) {
   const net = income - expense;
   return (
-    <div className="rounded-lg border p-4 space-y-3">
+    <div className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-sm">
       <div>
-        <div className="font-medium">{categoryName}</div>
-        <div className="text-xs text-muted-foreground capitalize mt-0.5">{type}</div>
+        <div className="font-heading font-semibold text-foreground">{categoryName}</div>
+        <div className="mt-0.5 text-xs capitalize text-muted-foreground">{type}</div>
       </div>
       <div className="space-y-2 text-sm">
         <div>
@@ -49,7 +49,11 @@ export function CategoryBreakdownCard({
         <div>
           <div className="flex items-center justify-between mb-1">
             <span className="text-muted-foreground">Net</span>
-            <span className={`tabular-nums font-medium ${net >= 0 ? "text-green-600" : "text-red-600"}`}>
+            <span
+              className={`tabular-nums font-medium ${
+                net >= 0 ? "text-success" : "text-destructive"
+              }`}
+            >
               {money.format(net, baseCurrency)}
             </span>
           </div>

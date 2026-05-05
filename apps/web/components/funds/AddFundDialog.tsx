@@ -14,7 +14,13 @@ import {
 } from "@/components/ui/dialog";
 import { useRouter } from "next/navigation";
 
-export function AddFundDialog({ orgId }: { orgId: string }) {
+export function AddFundDialog({
+  orgId,
+  triggerVariant = "default",
+}: {
+  orgId: string;
+  triggerVariant?: "default" | "outline" | "secondary";
+}) {
   const [open, setOpen] = React.useState(false);
   const [name, setName] = React.useState("");
   const [loading, setLoading] = React.useState(false);
@@ -44,7 +50,7 @@ export function AddFundDialog({ orgId }: { orgId: string }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>Add fund</Button>
+        <Button variant={triggerVariant}>Add fund</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -56,7 +62,7 @@ export function AddFundDialog({ orgId }: { orgId: string }) {
             <Label htmlFor="fund-name">Fund name</Label>
             <Input id="fund-name" value={name} onChange={(e) => setName(e.target.value)} required />
           </div>
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="submit" disabled={loading}>{loading ? "Creating…" : "Create"}</Button>
           </DialogFooter>

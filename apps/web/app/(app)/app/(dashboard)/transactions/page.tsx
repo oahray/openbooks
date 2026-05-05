@@ -8,8 +8,11 @@ import type { Category, Transaction, CategoryType } from "@/lib/types";
 import { PaginationControls } from "@/components/common/PaginationControl";
 import { money } from "@/lib/money";
 import Link from "next/link";
-import { Paperclip } from "lucide-react";
+import { Download, Paperclip } from "lucide-react";
 import { DataError } from "@/components/common/DataError";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { getOrgRoleForUser } from "@/lib/get-org-role";
 
 export const dynamic = "force-dynamic";
 
@@ -65,8 +68,8 @@ export default async function TransactionsPage({
     status: statusParam,
     fund: fundParam,
     category: categoryParam,
-    dateFrom,
-    dateTo,
+    from,
+    to,
     q,
     page: pageParam,
   } = await searchParams;
@@ -79,9 +82,14 @@ export default async function TransactionsPage({
   const status = statusParam === "all" ? "" : statusParam; // draft|review|approved|""
   const fund = fundParam === "all" ? "" : fundParam;
   const cat = categoryParam === "all" ? "" : categoryParam; // category_id
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const orgRole = await getOrgRoleForUser(supabase, user?.id ?? "", selected.id);
+  const canShowSensitiveFields = orgRole !== "Member";
 
   let query = supabase
-    .from("transactions")
+    .from("transactions_v")
     .select(
       "id, created_at, date, status, memo, counterparty, amount_txn_cents, txn_currency, amount_base_cents, fund_id, category_id",
       { count: "exact" }
@@ -94,9 +102,11 @@ export default async function TransactionsPage({
   if (status) query = query.eq("status", status);
   if (fund) query = query.eq("fund_id", fund);
   if (cat) query = query.eq("category_id", cat);
-  if (dateFrom) query = query.gte("date", dateFrom);
-  if (dateTo) query = query.lte("date", dateTo);
-  if (q) query = query.or(`memo.ilike.%${q}%,counterparty.ilike.%${q}%`);
+  if (from) query = query.gte("date", from);
+  if (to) query = query.lte("date", to);
+  if (q && canShowSensitiveFields) {
+    query = query.or(`memo.ilike.%${q}%,counterparty.ilike.%${q}%`);
+  }
 
   const { data: txsRaw, count, error } = await query;
 
@@ -139,7 +149,7 @@ export default async function TransactionsPage({
   const catsLabelMap = new Map(
     (categories ?? []).map((c: Category) => [
       c.id,
-      { label: `${c.name} (${c.type})`, type: c.type },
+      { label: c.name, type: c.type },
     ])
   );
 
@@ -150,9 +160,9 @@ export default async function TransactionsPage({
   const categoryTypeColorClass = (categoryId: string) => {
     switch (categoryType(categoryId)) {
       case "income":
-        return "text-green-600";
+        return "text-success";
       case "expense":
-        return "text-red-600";
+        return "text-destructive";
       default:
         return null;
     }
@@ -162,40 +172,41 @@ export default async function TransactionsPage({
     return catsLabelMap.get(categoryId)?.label ?? "—";
   };
 
-  // Keep existing query params when paging
-  const qp = new URLSearchParams();
-  if (q) qp.set("q", q as string);
-  if (status) qp.set("status", status as string);
-  if (fund) qp.set("fund", fund as string);
-  if (cat) qp.set("category", cat as string);
-  if (dateFrom) qp.set("from", dateFrom as string);
-  if (dateTo) qp.set("to", dateTo as string);
-
   return (
-    <main className="space-y-4 md:space-y-6">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <h1 className="text-2xl font-semibold">Transactions</h1>
-        <div className="flex items-center gap-2">
+    <main className="space-y-6">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+        <div>
+          <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
+            Transactions
+          </h1>
+          <p className="mt-1 text-sm italic text-muted-foreground">
+            Detailed ledger of all community financial movements.
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Button asChild variant="outline" className="rounded-lg">
+            <Link href="/app/reports">
+              <Download className="size-4" aria-hidden />
+              Export CSV
+            </Link>
+          </Button>
           <AddTransactionDialog
             org={selected}
             funds={funds ?? []}
             categories={categories ?? []}
+            triggerLabel="Create Transaction"
           />
         </div>
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        Working in <span className="font-medium">{selected.name}</span> • Base
-        currency:{" "}
-        <span className="font-mono">
-          {selected.base_currency ?? "not set"}
-        </span>
-      </p>
-
-      <TransactionFilters funds={funds ?? []} categories={categories ?? []} />
+      <TransactionFilters
+        funds={funds ?? []}
+        categories={categories ?? []}
+        canSearchSensitiveFields={canShowSensitiveFields}
+      />
 
       {txs.length === 0 ? (
-        <div className="rounded-xl border p-6 text-sm text-muted-foreground">
+        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
           No transactions match your filters.
         </div>
       ) : (
@@ -211,112 +222,157 @@ export default async function TransactionsPage({
                 categoryTypeColorClass={categoryTypeColorClass(t.category_id)}
                 baseCurrency={selected.base_currency}
                 receiptCount={attachmentCounts.get(t.id as string) ?? 0}
+                canShowSensitiveFields={canShowSensitiveFields}
               />
             ))}
           </div>
 
           {/* Desktop: Table view */}
-          <div className="hidden md:block overflow-x-auto rounded-xl border">
-            <table className="w-full text-sm">
-              <thead className="bg-muted/50 text-muted-foreground">
-                <tr>
-                  <th className="px-3 py-2 text-left">Date</th>
-                  <th className="px-3 py-2 text-left">Fund</th>
-                  <th className="px-3 py-2 text-left">Category</th>
-                  <th className="px-3 py-2 text-left">Memo</th>
-                  <th className="px-3 py-2 text-right">Amount</th>
-                  <th className="px-3 py-2 text-left">Status</th>
-                  <th className="px-3 py-2 text-right">Receipts</th>
+          <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
+            <table className="w-full min-w-[980px] border-collapse text-left">
+              <thead>
+                <tr className="border-b border-border bg-muted/50">
+                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+                    Date
+                  </th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+                    {canShowSensitiveFields ? "Memo / counterparty" : "Transaction"}
+                  </th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+                    Fund
+                  </th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+                    Category
+                  </th>
+                  <th className="px-6 py-4 text-right text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+                    Amount
+                  </th>
+                  <th className="px-6 py-4 text-center text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+                    Status
+                  </th>
+                  <th className="px-6 py-4 text-center text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+                    Receipts
+                  </th>
                 </tr>
               </thead>
-              <tbody>
-                {txs.map((t) => (
-                  <tr key={t.id} className="border-t">
-                    <td className="px-3 py-2">
-                      <Link
-                        href={`/app/transactions/${t.id}`}
-                        className="underline"
-                      >
-                        {new Date(t.date).toLocaleDateString()}
-                      </Link>
-                    </td>
-                    <td className="px-3 py-2">
-                      {fundsMap.get(t.fund_id) ?? "—"}
-                    </td>
-                    <td className="px-3 py-2">
-                      {categoryLabel(t.category_id) ?? "—"}
-                    </td>
-                    <td
-                      className="px-3 py-2 max-w-[280px] truncate"
-                      title={t.memo ?? ""}
+              <tbody className="divide-y divide-border">
+                {txs.map((t) => {
+                  const receiptCount = attachmentCounts.get(t.id as string) ?? 0;
+                  const categoryTypeValue = categoryType(t.category_id);
+                  const signedTxnCents =
+                    categoryTypeValue === "expense"
+                      ? -t.amount_txn_cents
+                      : t.amount_txn_cents;
+                  const signedBaseCents =
+                    categoryTypeValue === "expense"
+                      ? -t.amount_base_cents
+                      : t.amount_base_cents;
+                  const primaryLabel = canShowSensitiveFields
+                    ? t.memo || "—"
+                    : "Visible transaction";
+                  const secondaryLabel = canShowSensitiveFields
+                    ? t.counterparty || "—"
+                    : "Sensitive fields hidden for Members";
+                  return (
+                    <tr
+                      key={t.id}
+                      className="group transition-colors hover:bg-muted/50"
                     >
-                      {t.memo ?? "—"}
-                    </td>
-                    <td
-                      className={`px-3 py-2 text-right tabular-nums ${categoryTypeColorClass(
-                        t.category_id
-                      )}`}
-                    >
-                      <div>{money.format(t.amount_txn_cents, t.txn_currency)}</div>
-                      {t.txn_currency !== selected.base_currency && (
-                        <div className="text-xs text-muted-foreground">
-                          ≈{" "}
-                          {money.format(
-                            t.amount_base_cents,
-                            selected.base_currency as string
-                          )}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-3 py-2">
-                      <span
-                        className={`inline-flex items-center rounded-full border ${
-                          t.status === "approved"
-                            ? "border-green-600 text-green-600"
-                            : null
-                        } px-2 py-0.5 text-xs capitalize`}
-                        title={
-                          t.status === "approved"
-                            ? "Approved transactions are locked and cannot be edited."
-                            : t.status === "review"
-                            ? "In review. Approvers can approve, return, or void."
-                            : "Draft. You can still edit or submit for review."
-                        }
-                      >
-                        {t.status}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2 text-right">
-                      {!!attachmentCounts.get(t.id as string) && (
+                      <td className="px-6 py-4 text-sm text-muted-foreground">
                         <Link
-                          href={`/app/transactions/${t.id}?tab=receipts`}
-                          className="inline-flex items-center gap-1 underline"
+                          href={`/app/transactions/${t.id}`}
+                          className="underline-offset-4 hover:underline"
                         >
-                          <Paperclip className="h-4 w-4" />
-                          <span>
-                            {" "}
-                            view {attachmentCounts.get(t.id as string) ?? 0}
-                          </span>
+                          {formatDate(t.date)}
                         </Link>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="max-w-[320px] px-6 py-4">
+                        <Link
+                          href={`/app/transactions/${t.id}`}
+                          className="block font-semibold text-foreground underline-offset-4 hover:underline"
+                          title={primaryLabel}
+                        >
+                          <span className="line-clamp-2">{primaryLabel}</span>
+                        </Link>
+                        <div className="mt-0.5 truncate text-sm text-muted-foreground">
+                          {secondaryLabel}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-sm text-foreground">
+                        {fundsMap.get(t.fund_id) ?? "—"}
+                      </td>
+                      <td className="px-6 py-4 text-sm text-foreground">
+                        {categoryLabel(t.category_id) ?? "—"}
+                      </td>
+                      <td
+                        className={cn(
+                          "px-6 py-4 text-right font-bold tabular-nums text-foreground",
+                          categoryTypeColorClass(t.category_id)
+                        )}
+                      >
+                        <div>{money.format(signedTxnCents, t.txn_currency)}</div>
+                        {t.txn_currency !== selected.base_currency && (
+                          <div className="text-xs font-normal text-muted-foreground">
+                            ≈{" "}
+                            {money.format(
+                              signedBaseCents,
+                              selected.base_currency as string
+                            )}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <StatusBadge status={t.status} />
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        {receiptCount > 0 ? (
+                          <Link
+                            href={`/app/transactions/${t.id}?tab=receipts`}
+                            className="inline-flex items-center justify-center gap-1 text-muted-foreground transition-colors hover:text-primary"
+                            aria-label={`${receiptCount} receipt${receiptCount === 1 ? "" : "s"}`}
+                          >
+                            <Paperclip className="size-4" aria-hidden />
+                            <span className="text-xs font-bold">{receiptCount}</span>
+                          </Link>
+                        ) : (
+                          <span className="inline-flex items-center justify-center gap-1 text-muted-foreground/40">
+                            <Paperclip className="size-4" aria-hidden />
+                            <span className="text-xs font-bold">0</span>
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         </>
       )}
 
-      {!!count && count > pageSize && (
-        <PaginationControls
-          page={page}
-          totalPages={totalPages}
-          baseHref="/app/transactions"
-          showPages
-          siblingCount={1}
-          boundaryCount={1}
-        />
+      {!!count && (
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row">
+          <p className="text-sm text-muted-foreground">
+            Showing{" "}
+            <span className="font-bold text-foreground">{count === 0 ? 0 : offset + 1}</span>{" "}
+            to{" "}
+            <span className="font-bold text-foreground">
+              {Math.min(offset + pageSize, count)}
+            </span>{" "}
+            of <span className="font-bold text-foreground">{count}</span>{" "}
+            transactions
+          </p>
+          {count > pageSize && (
+            <PaginationControls
+              page={page}
+              totalPages={totalPages}
+              baseHref="/app/transactions"
+              showPages
+              siblingCount={1}
+              boundaryCount={1}
+            />
+          )}
+        </div>
       )}
 
       <MobileFAB
@@ -326,4 +382,34 @@ export default async function TransactionsPage({
       />
     </main>
   );
+}
+
+function StatusBadge({ status }: { status: Transaction["status"] }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize",
+        status === "approved" && "bg-success/10 text-success",
+        status === "review" && "bg-warning/10 text-warning",
+        status === "draft" && "bg-muted text-muted-foreground"
+      )}
+      title={
+        status === "approved"
+          ? "Approved transactions are locked and cannot be edited."
+          : status === "review"
+            ? "In review. Approvers can approve, return, or void."
+            : "Draft. You can still edit or submit for review."
+      }
+    >
+      {status}
+    </span>
+  );
+}
+
+function formatDate(date: string) {
+  return new Date(date).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }

@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
   if (orgErr) return NextResponse.json({ error: orgErr.message }, { status: 400 });
 
   const { data: txs, error } = await supa
-    .from("transactions")
+    .from("transactions_v")
     .select("category_id, amount_base_cents, status, voided_at, org_id, date")
     .eq("org_id", orgId)
     .is("voided_at", null)

@@ -21,8 +21,8 @@ export function FundBreakdownCard({
   totalAbsNet: number;
 }) {
   return (
-    <div className="rounded-lg border p-4 space-y-3">
-      <div className="font-medium">{fundName}</div>
+    <div className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-sm">
+      <div className="font-heading font-semibold text-foreground">{fundName}</div>
       <div className="space-y-2 text-sm">
         <div>
           <div className="flex items-center justify-between mb-1">
@@ -45,7 +45,11 @@ export function FundBreakdownCard({
         <div>
           <div className="flex items-center justify-between mb-1">
             <span className="text-muted-foreground">Net</span>
-            <span className={`tabular-nums font-medium ${net >= 0 ? "text-green-600" : "text-red-600"}`}>
+            <span
+              className={`tabular-nums font-medium ${
+                net >= 0 ? "text-success" : "text-destructive"
+              }`}
+            >
               {money.format(net, baseCurrency)}
             </span>
           </div>

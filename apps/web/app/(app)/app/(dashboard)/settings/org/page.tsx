@@ -1,9 +1,12 @@
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { getSelectedOrg } from "@/lib/get-selected-org";
 import { PublicLinkSettings } from "@/components/org/PublicLinkSettings";
+import { requireOrgRoleAccess } from "@/lib/require-page-access";
+import { settingsShowsOrgLink } from "@/lib/nav-access";
 
 export default async function OrgAccessSettingsPage() {
   const { selected } = await getSelectedOrg();
+  await requireOrgRoleAccess(selected?.id ?? null, settingsShowsOrgLink);
 
   if (!selected) {
     return (
@@ -26,11 +29,14 @@ export default async function OrgAccessSettingsPage() {
       />
 
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Organization & access</h1>
+        <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
+          Organization & access
+        </h1>
         <p className="text-sm text-muted-foreground">
           You&apos;re currently working in{" "}
-          <span className="font-medium">{selected.name}</span>. Base currency:{" "}
-          <span className="font-mono">
+          <span className="font-medium text-foreground">{selected.name}</span>.
+          Base currency:{" "}
+          <span className="font-mono text-foreground">
             {selected.base_currency ?? "not set"}
           </span>
           .
@@ -38,9 +44,11 @@ export default async function OrgAccessSettingsPage() {
       </header>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-medium">Roles in this organization</h2>
-        <div className="rounded-xl border p-4 text-sm text-muted-foreground space-y-2">
-          <p className="text-xs uppercase tracking-wide text-foreground">
+        <h2 className="font-heading text-base font-semibold text-foreground">
+          Roles in this organization
+        </h2>
+        <div className="space-y-2 rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground shadow-sm">
+          <p className="text-xs font-semibold uppercase tracking-[0.05em] text-foreground">
             Plainly
           </p>
           <ul className="list-disc pl-5 space-y-1">
@@ -69,31 +77,45 @@ export default async function OrgAccessSettingsPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-medium">Who can do what?</h2>
-        <div className="rounded-xl border p-4 text-sm overflow-x-auto">
-          <table className="w-full text-left text-muted-foreground">
+        <h2 className="font-heading text-base font-semibold text-foreground">
+          Who can do what?
+        </h2>
+        <div className="overflow-x-auto rounded-xl border border-border bg-card p-4 text-sm shadow-sm md:p-5">
+          <table className="w-full min-w-[520px] border-collapse text-left text-muted-foreground">
             <thead>
-              <tr className="border-b">
-                <th className="pb-2 pr-4 font-medium text-foreground">Action</th>
-                <th className="pb-2 pr-2">Owner/Admin</th>
-                <th className="pb-2 pr-2">Treasurer</th>
-                <th className="pb-2 pr-2">Auditor</th>
-                <th className="pb-2 pr-2">Member</th>
+              <tr className="border-b border-border">
+                <th className="pb-3 pr-4 text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+                  Action
+                </th>
+                <th className="pb-3 pr-2 text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+                  Owner/Admin
+                </th>
+                <th className="pb-3 pr-2 text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+                  Treasurer
+                </th>
+                <th className="pb-3 pr-2 text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+                  Auditor
+                </th>
+                <th className="pb-3 pr-2 text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+                  Member
+                </th>
               </tr>
             </thead>
-            <tbody className="[&_tr]:border-b">
-              <tr><td className="py-1.5 pr-4">View transactions</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-              <tr><td className="py-1.5 pr-4">Create, edit, void transactions</td><td>✓</td><td>✓</td><td>—</td><td>—</td></tr>
-              <tr><td className="py-1.5 pr-4">Manage members & change roles</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
-              <tr><td className="py-1.5 pr-4">Export reports</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+            <tbody className="[&_tr]:border-b [&_tr]:border-border">
+              <tr><td className="py-2.5 pr-4 text-foreground">View transactions</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+              <tr><td className="py-2.5 pr-4 text-foreground">Create, edit, void transactions</td><td>✓</td><td>✓</td><td>—</td><td>—</td></tr>
+              <tr><td className="py-2.5 pr-4 text-foreground">Manage members & change roles</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td className="py-2.5 pr-4 text-foreground">Export reports</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-medium">Access model guarantees</h2>
-        <div className="rounded-xl border p-4 text-sm text-muted-foreground space-y-2">
+        <h2 className="font-heading text-base font-semibold text-foreground">
+          Access model guarantees
+        </h2>
+        <div className="space-y-2 rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground shadow-sm">
           <ul className="list-disc pl-5 space-y-1">
             <li>
               All data on this page is{" "}
@@ -119,7 +141,9 @@ export default async function OrgAccessSettingsPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-medium">Public transparency</h2>
+        <h2 className="font-heading text-base font-semibold text-foreground">
+          Public transparency
+        </h2>
         <PublicLinkSettings orgId={selected.id as string} />
       </section>
     </main>

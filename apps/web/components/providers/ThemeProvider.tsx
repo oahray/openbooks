@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { usePathname } from "next/navigation";
+import { isPublicLightRoute } from "@/lib/public-light-routes";
 
 const THEME_KEY = "theme";
 export type Theme = "light" | "dark" | "system";
@@ -46,26 +48,24 @@ export function useTheme() {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname() ?? "";
   const [theme, setThemeState] = React.useState<Theme>("system");
   const [resolved, setResolved] = React.useState<"light" | "dark">("light");
-  const mounted = React.useRef(false);
 
   React.useEffect(() => {
     const stored = readStoredTheme();
     setThemeState(stored);
-    const r = getResolvedTheme(stored);
-    setResolved(r);
-    applyTheme(r);
-    mounted.current = true;
   }, []);
 
   React.useEffect(() => {
-    if (!mounted.current) return;
     const r = getResolvedTheme(theme);
     setResolved(r);
-    applyTheme(r);
-    localStorage.setItem(THEME_KEY, theme);
-  }, [theme]);
+    if (isPublicLightRoute(pathname)) {
+      applyTheme("light");
+    } else {
+      applyTheme(r);
+    }
+  }, [theme, pathname]);
 
   React.useEffect(() => {
     if (theme !== "system") return;
@@ -73,14 +73,21 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const handler = () => {
       const r = getResolvedTheme("system");
       setResolved(r);
-      applyTheme(r);
+      if (isPublicLightRoute(pathname)) {
+        applyTheme("light");
+      } else {
+        applyTheme(r);
+      }
     };
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
-  }, [theme]);
+  }, [theme, pathname]);
 
   const setTheme = React.useCallback((next: Theme) => {
     setThemeState(next);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(THEME_KEY, next);
+    }
   }, []);
 
   const value = React.useMemo(
