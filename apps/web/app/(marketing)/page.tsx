@@ -7,6 +7,7 @@ import {
   MarketingHeader,
 } from "@/components/marketing/MarketingChrome";
 import { isPublicAuthEnabled } from "@/lib/public-auth";
+import { EarlyAccessForm } from "@/components/landing/EarlyAccessForm";
 import {
   DashboardPreview,
   ReportingOverviewMock,
@@ -232,28 +233,38 @@ export default function Page() {
               Ready to bring transparency to your community?
             </h2>
             <p className="mb-8 text-lg text-muted-foreground">
-              Start with a simple, auditable record for your organization.
+              {authOpen
+                ? "Start with a simple, auditable record for your organization."
+                : "We’re not onboarding new organizations yet. Join early access to get notified when sign-ups open."}
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               {authOpen ? (
-                <Button asChild className="h-auto rounded-lg px-8 py-4 text-lg font-bold">
-                  <Link href="/auth" prefetch>
-                    Start
-                  </Link>
-                </Button>
+                <>
+                  <Button asChild className="h-auto rounded-lg px-8 py-4 text-lg font-bold">
+                    <Link href="/auth" prefetch>
+                      Start
+                    </Link>
+                  </Button>
+                  <Button
+                    asChild
+                    variant={authOpen ? "outline" : "default"}
+                    className={
+                      authOpen
+                        ? "h-auto rounded-lg bg-white px-8 py-4 text-lg font-bold"
+                        : "h-auto rounded-lg px-8 py-4 text-lg font-bold"
+                    }
+                  >
+                    <Link href="/tour">Product tour</Link>
+                  </Button>
+                </>
               ) : null}
-              <Button
-                asChild
-                variant={authOpen ? "outline" : "default"}
-                className={
-                  authOpen
-                    ? "h-auto rounded-lg bg-white px-8 py-4 text-lg font-bold"
-                    : "h-auto rounded-lg px-8 py-4 text-lg font-bold"
-                }
-              >
-                <Link href="/tour">Product tour</Link>
-              </Button>
+
             </div>
+            {!authOpen ? (
+              <div className="mt-10">
+                <EarlyAccessForm />
+              </div>
+            ) : null}
             <p className="mt-4 text-xs text-muted-foreground">
               The product tour is a self-guided walkthrough—no account required.
             </p>
