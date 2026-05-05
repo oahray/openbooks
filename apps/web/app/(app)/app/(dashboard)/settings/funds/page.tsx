@@ -12,7 +12,7 @@ import { settingsShowsFundsCategoriesLinks } from "@/lib/nav-access";
 export default async function FundsPage({
   searchParams,
 }: {
-  searchParams: { [k: string]: string | string[] | undefined };
+  searchParams: Promise<{ [k: string]: string | string[] | undefined }>;
 }) {
   const { selected } = await getSelectedOrg();
   await requireOrgRoleAccess(
@@ -29,7 +29,8 @@ export default async function FundsPage({
     );
 
   const supabase = supabaseServerRSC();
-  const showArchived = searchParams.archived === "1";
+  const sp = await searchParams;
+  const showArchived = sp.archived === "1";
 
   const query = () =>
     supabase
@@ -61,13 +62,17 @@ export default async function FundsPage({
       />
 
       <header className="space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="flex-1">
-            <h2 className="text-2xl font-semibold">Funds</h2>
-            <p className="text-sm text-muted-foreground mt-1">
+            <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
+              Funds
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
               Funds are named buckets of money in{" "}
-              <span className="font-medium">{selected.name}</span> (for example
-              {'"General", "Building", or "Benevolence"'}).
+              <span className="font-medium text-foreground">{selected.name}</span>{" "}
+              (for example{" "}
+              <span className="italic">&quot;General&quot;, &quot;Building&quot;, or &quot;Benevolence&quot;</span>
+              ).
             </p>
           </div>
           <div className="flex items-center justify-between">
@@ -78,17 +83,20 @@ export default async function FundsPage({
       </header>
 
       {funds.length === 0 ? (
-        <div className="rounded-xl border p-6 text-sm text-muted-foreground">
+        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm">
           {showArchived
             ? "No archived funds."
             : "No funds yet. Funds are buckets of money you want to track separately (for example General, Building, or Benevolence). Create your first fund to get started."}
         </div>
       ) : (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card shadow-sm">
           {funds.map((f) => (
-            <li key={f.id} className="flex items-center justify-between p-4">
+            <li
+              key={f.id}
+              className="flex items-center justify-between gap-4 p-4 transition-colors hover:bg-muted/40 md:p-5"
+            >
               <div>
-                <div className="font-medium">{f.name}</div>
+                <div className="font-medium text-foreground">{f.name}</div>
                 <div className="text-xs text-muted-foreground">
                   {new Date(f.created_at).toLocaleString()}
                 </div>

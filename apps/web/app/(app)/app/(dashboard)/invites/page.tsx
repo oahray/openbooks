@@ -2,7 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 type InviteRow = {
   invite_id: string;
@@ -33,57 +35,91 @@ export default function InvitesPage() {
 
   if (loading) {
     return (
-      <main className="mx-auto max-w-2xl space-y-6">
-        <h1 className="text-2xl font-semibold">Invites</h1>
-        <p className="text-sm text-muted-foreground">Loading…</p>
+      <main className="space-y-6 py-2">
+        <div>
+          <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
+            Invites
+          </h1>
+          <p className="mt-1 text-sm italic text-muted-foreground">
+            Pending invitations to join organizations.
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm">
+          Loading…
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6">
+    <main className="space-y-6 py-2">
       <div>
-        <h1 className="text-2xl font-semibold">Invites</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Pending invitations to join organizations. Accept to join and switch to that org.
+        <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
+          Invites
+        </h1>
+        <p className="mt-1 text-sm italic text-muted-foreground">
+          Accept an invite to join an organization and switch to it from the org
+          menu.
         </p>
       </div>
 
       {error && (
-        <p className="text-sm text-destructive">{error}</p>
+        <div className="rounded-xl border border-destructive/40 bg-card px-4 py-3 text-sm text-destructive shadow-sm">
+          {error}
+        </div>
       )}
 
       {invites.length === 0 ? (
-        <div className="rounded-xl border p-6 text-center text-sm text-muted-foreground">
-          You have no pending invites. When someone invites you, they&apos;ll appear here.
+        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm">
+          You have no pending invites. When someone invites you, they&apos;ll
+          appear here.
         </div>
       ) : (
-        <ul className="space-y-2">
+        <ul className="space-y-3">
           {invites.map((inv) => {
             const expiresAt = new Date(inv.expires_at);
             const expired = expiresAt < new Date();
             return (
-              <li
-                key={inv.invite_id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border p-4"
-              >
-                <div>
-                  <p className="font-medium">{inv.org_name}</p>
-                  <p className="text-xs text-muted-foreground capitalize">
-                    Role: {inv.role}
-                    {expired && (
-                      <span className="ml-2 text-destructive">Expired</span>
-                    )}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  {expired ? (
-                    <span className="text-xs text-muted-foreground">Link expired</span>
-                  ) : (
-                    <Link href={`/accept-invite?token=${inv.token}`}>
-                      <Button size="sm">Accept</Button>
-                    </Link>
+              <li key={inv.invite_id}>
+                <div
+                  className={cn(
+                    "flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm transition-colors sm:flex-row sm:items-center sm:justify-between md:p-5",
+                    expired && "opacity-80"
                   )}
+                >
+                  <div className="min-w-0">
+                    <p className="font-heading font-semibold text-foreground">
+                      {inv.org_name}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground capitalize">
+                      Role:{" "}
+                      <span className="font-medium text-foreground">
+                        {inv.role}
+                      </span>
+                      {expired && (
+                        <span className="ml-2 font-medium text-destructive">
+                          Expired
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {expired ? (
+                      <span className="text-xs text-muted-foreground">
+                        Link expired
+                      </span>
+                    ) : (
+                      <Button asChild size="sm" className="rounded-lg">
+                        <Link
+                          href={`/accept-invite?token=${inv.token}`}
+                          className="inline-flex items-center gap-1"
+                        >
+                          Accept
+                          <ChevronRight className="size-4" aria-hidden />
+                        </Link>
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </li>
             );

@@ -19,9 +19,9 @@ function InviteCard({
       title="You’re invited"
       subtitle="Accept an invitation to join an OpenBooks organization and continue with the right access level."
     >
-      <div className="overflow-hidden rounded-xl border border-border bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
         <div className="p-8 text-center">
-          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-brand/10 text-brand">
+          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-brand-muted text-brand">
             <MailCheck className="size-6" aria-hidden />
           </div>
           <h1 className="font-heading text-2xl font-semibold tracking-[-0.01em] text-foreground">
@@ -104,7 +104,7 @@ function AcceptInviteContent() {
         <p className="text-sm text-muted-foreground">
           This link is missing the invite token.
         </p>
-        <Button asChild>
+        <Button asChild className="rounded-lg">
           <Link href="/app">Go to app</Link>
         </Button>
       </InviteCard>
@@ -117,7 +117,7 @@ function AcceptInviteContent() {
         <p className="text-sm text-muted-foreground">
           This invite link is no longer valid or has expired.
         </p>
-        <Button asChild>
+        <Button asChild className="rounded-lg">
           <Link href="/app">Go to app</Link>
         </Button>
       </InviteCard>
@@ -130,7 +130,7 @@ function AcceptInviteContent() {
         title="Checking invite"
         subtitle="We’re validating the invite before continuing."
       >
-        <div className="rounded-xl border border-border bg-white p-8 text-center text-sm text-muted-foreground shadow-sm">
+        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm">
           Loading…
         </div>
       </AuthShell>
@@ -162,10 +162,17 @@ function AcceptInviteContent() {
           After sign-in, the invite will be accepted automatically.
         </p>
         <div className="flex flex-col justify-center gap-2 sm:flex-row">
-          <Button className="w-full sm:w-auto" onClick={goToSignup}>
+          <Button
+            className="w-full rounded-lg sm:w-auto"
+            onClick={goToSignup}
+          >
             Create account
           </Button>
-          <Button asChild variant="outline" className="w-full sm:w-auto">
+          <Button
+            asChild
+            variant="outline"
+            className="w-full rounded-lg sm:w-auto"
+          >
             <Link href={signinUrl}>Sign in</Link>
           </Button>
         </div>
@@ -183,31 +190,32 @@ function AcceptInviteContent() {
           </p>
         )}
         {message && <p className="text-sm text-destructive">{message}</p>}
-        <div className="flex justify-center gap-2">
-          <Button asChild variant="outline">
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button asChild variant="outline" className="rounded-lg">
             <Link href="/app">Go to app</Link>
           </Button>
-            <Button
-              onClick={async () => {
-                setAuthState("loading");
-                setMessage(null);
-                const res = await fetch("/api/invites/accept", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ token }),
-                });
-                const j = await res.json().catch(() => ({}));
-                if (res.ok && (j as { org_id?: string }).org_id) {
-                  document.cookie = `org_id=${(j as { org_id: string }).org_id}; path=/; max-age=31536000`;
-                  window.location.href = "/app";
-                } else {
-                  setMessage((j as { error?: string }).error ?? "Could not accept.");
-                  setAuthState("logged_in");
-                }
-              }}
-            >
-              Try again
-            </Button>
+          <Button
+            className="rounded-lg"
+            onClick={async () => {
+              setAuthState("loading");
+              setMessage(null);
+              const res = await fetch("/api/invites/accept", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ token }),
+              });
+              const j = await res.json().catch(() => ({}));
+              if (res.ok && (j as { org_id?: string }).org_id) {
+                document.cookie = `org_id=${(j as { org_id: string }).org_id}; path=/; max-age=31536000`;
+                window.location.href = "/app";
+              } else {
+                setMessage((j as { error?: string }).error ?? "Could not accept.");
+                setAuthState("logged_in");
+              }
+            }}
+          >
+            Try again
+          </Button>
         </div>
       </InviteCard>
     );
@@ -215,7 +223,7 @@ function AcceptInviteContent() {
 
   return (
     <AuthShell title="Redirecting" subtitle="Taking you to OpenBooks.">
-      <div className="rounded-xl border border-border bg-white p-8 text-center text-sm text-muted-foreground shadow-sm">
+      <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm">
         Redirecting…
       </div>
     </AuthShell>
@@ -227,7 +235,7 @@ export default function AcceptInvitePage() {
     <React.Suspense
       fallback={
         <AuthShell title="Checking invite" subtitle="We’re loading your invite.">
-          <div className="rounded-xl border border-border bg-white p-8 text-center text-sm text-muted-foreground shadow-sm">
+          <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm">
             Loading…
           </div>
         </AuthShell>

@@ -172,8 +172,8 @@ export function PublicLinkSettings({ orgId }: Props) {
 
   if (!state.hasAccess) {
     return (
-      <div className="rounded-xl border p-4 text-sm text-muted-foreground space-y-2">
-        <p className="font-medium text-foreground text-sm">
+      <div className="space-y-2 rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground shadow-sm">
+        <p className="text-sm font-medium text-foreground">
           Public summary link
         </p>
         <p>
@@ -185,10 +185,12 @@ export function PublicLinkSettings({ orgId }: Props) {
   }
 
   return (
-    <div className="rounded-xl border p-4 space-y-3">
+    <div className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-sm">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-medium">Public summary link</p>
+          <p className="text-sm font-medium text-foreground">
+            Public summary link
+          </p>
           <p className="text-xs text-muted-foreground">
             Share a read-only, aggregated summary with anyone. Turning this off
             disables the link but keeps history. Re-enabling later will create a
@@ -197,10 +199,10 @@ export function PublicLinkSettings({ orgId }: Props) {
         </div>
         <span
           className={cn(
-            "inline-flex items-center rounded-full border px-2 py-0.5 text-xs",
+            "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium",
             isEnabled
-              ? "border-emerald-500/60 bg-emerald-50 text-emerald-700"
-              : "border-slate-300 bg-slate-50 text-slate-600"
+              ? "border-success/30 bg-success/10 text-success"
+              : "border-border bg-muted text-muted-foreground"
           )}
         >
           {isEnabled ? "On" : "Off"}
@@ -208,7 +210,7 @@ export function PublicLinkSettings({ orgId }: Props) {
       </div>
 
       {state.error && (
-        <p className="text-xs text-red-600">{state.error}</p>
+        <p className="text-xs text-destructive">{state.error}</p>
       )}
 
       {isEnabled && publicUrl ? (
@@ -217,7 +219,7 @@ export function PublicLinkSettings({ orgId }: Props) {
             <Input
               readOnly
               value={publicUrl}
-              className="font-mono text-xs"
+              className="rounded-lg bg-background font-mono text-xs"
             />
             <div className="flex gap-2">
               <Button
