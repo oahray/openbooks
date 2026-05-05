@@ -98,8 +98,18 @@ export function ProductTourView() {
           <p className="mt-4 text-lg leading-relaxed text-slate-300">
             {authOpen
               ? "Start an organization in minutes, invite your team, and keep every dollar accountable, without losing the human touch."
-              : "We’re not onboarding new organizations from this site yet. Explore the tour above to see how OpenBooks works."}
+              : "We’re not onboarding new organizations at this time. Join early access to get notified when sign-ups open."}
           </p>
+          {!authOpen ? (
+            <div className="mt-10 flex flex-wrap justify-center gap-4">
+              <Button
+                asChild
+                className="h-12 rounded-lg bg-white px-8 text-base font-bold text-slate-900 hover:bg-slate-100"
+              >
+                <Link href="/#cta">Join early access</Link>
+              </Button>
+            </div>
+          ) : null}
           {authOpen ? (
             <div className="mt-10 flex flex-wrap justify-center gap-4">
               <Button
