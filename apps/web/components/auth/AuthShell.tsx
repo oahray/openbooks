@@ -1,13 +1,10 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { Landmark, ShieldCheck, Users } from "lucide-react";
+import { OBLogo } from "@/components/common/Logo";
 
 function AuthLogo() {
-  return (
-    <Link href="/" className="font-heading text-xl font-bold tracking-tight text-foreground">
-      OpenBooks
-    </Link>
-  );
+  return <OBLogo href="/" />;
 }
 
 export function AuthShell({
@@ -38,7 +35,7 @@ export function AuthShell({
 
       <main className="flex flex-1 flex-col items-center justify-center bg-subtle-surface px-4 py-12">
         <div className="w-full max-w-[440px]">
-          <div className="relative mb-8 overflow-hidden rounded-xl border border-border bg-white p-6 shadow-sm">
+          <div className="relative mb-8 overflow-hidden rounded-xl border border-border bg-card p-6 shadow-sm">
             <div className="relative z-10">
               <h1 className="font-heading text-2xl font-semibold tracking-[-0.01em] text-foreground">
                 {title}
@@ -55,7 +52,7 @@ export function AuthShell({
           {children}
 
           <div className="mt-12 grid grid-cols-2 gap-4">
-            <div className="rounded-lg border border-border bg-white p-4">
+            <div className="rounded-lg border border-border bg-card p-4">
               <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-brand/10 text-brand">
                 <ShieldCheck className="size-5" aria-hidden />
               </div>
@@ -66,7 +63,7 @@ export function AuthShell({
                 Trace every transaction and approval.
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-white p-4">
+            <div className="rounded-lg border border-border bg-card p-4">
               <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
                 <Users className="size-5" aria-hidden />
               </div>
@@ -81,7 +78,7 @@ export function AuthShell({
         </div>
       </main>
 
-      <footer className="border-t border-border bg-white py-8 text-center">
+      <footer className="border-t border-border bg-background py-8 text-center">
         <div className="mx-auto max-w-7xl px-6">
           <p className="mb-2 text-[13px] leading-[18px] text-muted-foreground">
             © {new Date().getFullYear()} OpenBooks. All rights reserved.

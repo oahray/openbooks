@@ -4,6 +4,10 @@
 
 OpenBooks is a community budget tracker for small orgs (small fund-raisers, estates, clubs, co‑operatives). It helps keep finances transparent and accountable with role-based access, multi-currency support, receipts, and optional public pages.
 
+<p align="center">
+  <img src="apps/web/public/brand/openbooks-mark.svg" width="96" height="96" alt="OpenBooks logo — open book with growth chart" />
+</p>
+
 ---
 
 ## Tech Stack
@@ -31,7 +35,7 @@ OpenBooks is a community budget tracker for small orgs (small fund-raisers, esta
 - **Stage**: Early but usable MVP; expect some rough edges and design iteration.
 - **UI/UX**:
   - Dashboard UI patterns are the “source of truth” for look and feel (Tailwind + shadcn/ui).
-  - Landing page is slated for a **revamp** to better match the in-app design system.
+  - Landing, auth, and app shells share the same design tokens and **OpenBooks** wordmark (`OBLogo` / `OpenBooksMark`).
 - **Security model note**: transaction `memo`/`counterparty` and audit/workflow fields are **redacted for Members at the database layer**; staff roles see full details.
 
 ---

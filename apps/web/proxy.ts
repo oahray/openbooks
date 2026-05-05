@@ -1,42 +1,56 @@
 import { NextResponse } from "next/server";
 import { supabaseServerRoute } from "@/lib/supabase/server-route";
 import type { NextRequest } from "next/server";
+import { isPublicAuthEnabled } from "./lib/public-auth";
+
+const authOpen = () => isPublicAuthEnabled();
 
 export async function proxy(req: NextRequest) {
-  const res = NextResponse.next();
+  const pathname = req.nextUrl.pathname;
   const supabase = supabaseServerRoute();
-  const isProduction = process.env.NEXT_PUBLIC_NODE_ENV === "production";
 
-  if (req.nextUrl.pathname.startsWith("/app")) {
+  if (pathname === "/demo") {
+    const url = req.nextUrl.clone();
+    url.pathname = "/tour";
+    return NextResponse.redirect(url);
+  }
+
+  if (!authOpen()) {
+    if (pathname.startsWith("/auth")) {
+      const url = req.nextUrl.clone();
+      url.pathname = "/tour";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+  }
+
+  if (pathname.startsWith("/app")) {
     const {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) {
       const url = req.nextUrl.clone();
-      url.pathname = "/auth";
+      url.pathname = authOpen() ? "/auth" : "/tour";
       return NextResponse.redirect(url);
     }
+    return NextResponse.next();
   }
 
-  // Optional: bounce authed users away from /auth
-  if (req.nextUrl.pathname.startsWith("/auth")) {
-    const url = req.nextUrl.clone();
+  if (pathname.startsWith("/auth")) {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-
     if (user) {
+      const url = req.nextUrl.clone();
       url.pathname = "/app";
       return NextResponse.redirect(url);
     }
-
-    if (isProduction && req.nextUrl.pathname === "/auth/signup") {
-      url.pathname = "/";
-      return NextResponse.redirect(url);
-    }
+    return NextResponse.next();
   }
 
-  return res;
+  return NextResponse.next();
 }
 
-export const config = { matcher: ["/app/:path*", "/auth/:path*"] };
+export const config = {
+  matcher: ["/app/:path*", "/auth/:path*", "/accept-invite", "/demo"],
+};

@@ -63,7 +63,7 @@ function SignupContent() {
 
   return (
     <AuthShell title="Create your organization" subtitle="Start a transparent financial record for your community, then invite the people who help keep it accountable.">
-      <div className="overflow-hidden rounded-xl border border-border bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
         <div className="p-8">
           <div className="mb-8 flex rounded-lg bg-secondary p-1">
             <Link
@@ -72,7 +72,7 @@ function SignupContent() {
             >
               Sign in
             </Link>
-            <button className="flex-1 rounded-md bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.05em] text-foreground shadow-sm">
+            <button className="flex-1 rounded-md bg-card px-4 py-2 text-xs font-semibold uppercase tracking-[0.05em] text-foreground shadow-sm">
               Sign up
             </button>
           </div>
