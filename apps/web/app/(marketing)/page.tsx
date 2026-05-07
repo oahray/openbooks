@@ -260,14 +260,13 @@ export default function Page() {
               ) : null}
 
             </div>
-            {!authOpen ? (
+            {authOpen ? <p className="mt-4 text-xs text-muted-foreground">
+              The product tour is a self-guided walkthrough—no account required.
+            </p> : (
               <div className="mt-10">
                 <EarlyAccessForm />
               </div>
-            ) : null}
-            <p className="mt-4 text-xs text-muted-foreground">
-              The product tour is a self-guided walkthrough—no account required.
-            </p>
+            )}
           </div>
         </section>
       </main>
